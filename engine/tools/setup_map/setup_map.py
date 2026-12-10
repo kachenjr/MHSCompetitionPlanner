@@ -16,9 +16,10 @@ SHORT={'T1':'Volunteer check-in table + canopy','T2':'Director check-in table (A
  'S6':'DO NOT ENTER','S7':'DO NOT ENTER','S8':'DO NOT ENTER','S9':'WARM UP A','S10':'WARM UP B','S11':'WARM UP C','S12':'VOLUNTEER CHECK IN',
  'S13':'DIRECTOR CHECK IN','S14':'DIRECTOR CHECK IN','S15':'DIRECTOR HOSPITALITY →','S16':'ADMISSIONS','S17':'BAKE SALE & FAN FAVORITE →',
  'S18':'LOT FULL (staged)','S19':'OVERFLOW PARKING (staged)','S20':'OVERFLOW PARKING (staged)'}
-im=Image.open(os.path.join(ROOT,'pkg','base','MHS_campus_ortho_clean.jpg')).convert('RGB')
+im=Image.open(os.path.join(ROOT,'..','school','base','MHS_campus_ortho_clean.jpg')).convert('RGB')
 S=3.0; X0=-100; Y0=420
-B=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',n)
+_F=next((f for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/System/Library/Fonts/Supplemental/Arial Bold.ttf') if os.path.exists(f)),None)
+B=lambda n:ImageFont.truetype(_F,n) if _F else ImageFont.load_default(n)
 COL={'table':(255,140,0),'sign':(30,140,255)}
 groups={}
 for t in T:

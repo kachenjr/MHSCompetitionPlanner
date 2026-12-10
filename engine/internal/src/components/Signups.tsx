@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNow } from '@site/lib/clock';
 import { fmtT } from '@site/lib/site';
-import enc from '../data/roster.enc.json';
+import enc from '@event/app/roster.enc.json';
 import { getSession } from '../lib/auth';
+import { key } from '@site/lib/event';
 
 interface Slot { start: number | null; end: number | null; cap: number; note: string; names: [string, number][] }
 interface Roster { asOf: string; items: { job: string; slots: Slot[] }[] }
-const KEY = 'invitational.rosterWord';
+const KEY = key('rosterWord');
 const b64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function unlock(word: string): Promise<Roster> {
   const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(word.trim().toUpperCase()), 'PBKDF2', false, ['deriveKey']);

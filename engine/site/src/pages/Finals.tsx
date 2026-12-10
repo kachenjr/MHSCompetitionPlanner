@@ -7,10 +7,10 @@ import { FINALS } from '../lib/finals';
 
 export default function Finals() {
   const T = (label: string) => EVENT.scheduleRows.find(r => r.label.startsWith(label))?.t;
-  const meeting = T('Finals directors'), first = EVENT.finalsStart, awards = EVENT.finalsAwards;
+  const meeting = T('Finals directors'), first = EVENT.finalsStart, awards = EVENT.finalsAwards, prelims = EVENT.prelimsAwards ?? 0;
   return (<section className="finals">
     <PageHead back={{ href: '#/schools', label: 'All schools' }} eyebrow={`${EVENT.name} · ${EVENT.dateShort}`} title="Made finals?">
-      <p className="lead"><b>Congratulations!</b> The top ten are announced at prelims awards ({fmtT(EVENT.prelimsAwards)}). If your band is one of them, here is what happens next.</p>
+      <p className="lead"><b>Congratulations!</b> The top ten are announced at prelims awards ({fmtT(prelims)}). If your band is one of them, here is what happens next.</p>
     </PageHead>
 
     <div className="card first">

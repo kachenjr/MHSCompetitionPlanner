@@ -1,22 +1,21 @@
-"""Volunteer pages data: python build_volunteers.py ../site  ->  <site>/src/data/volunteers.json
-Roles and shifts come from volunteer_roles.py; each role's "what happens when" timeline is computed from the V1.4 plan
-(out/plan_north_flip_b_expected.json) and the site data, so it always matches the packets and the simulation.
-The crew sign-in code lives in <site>/tokens/crew-code.txt (not in git); only its sha256 goes into internal/src/data/crew.json."""
+"""Volunteer pages data: EVENT=<id> python build_volunteers.py  ->  events/<id>/app/volunteers.json (paths: ev.py)
+Roles and shifts come from the event's volunteer_roles.py (events/<id>/pipeline/); each role's "what happens when" timeline is
+computed from the event's plan (events/<id>/out/plan_<PLAN>_expected.json) and site.json, so it always matches the packets and the
+simulation. The crew sign-in code lives in events/<id>/tokens/crew-code.txt (not in git); only its sha256 goes into app/crew.json."""
 import json, math, os, sys, re, hashlib, secrets
+import ev
 import volunteer_roles as V
 
-SITE = sys.argv[1] if len(sys.argv) > 1 else '../site'
-AA = os.environ.get('PLAN') == 'aa'   # AA Championships (Nov 3): PLAN=aa python3 build_volunteers.py ../site
-D = json.load(open('out/plan_aa_expected.json' if AA else 'out/plan_north_flip_b_expected.json')); S = json.load(open(f'{SITE}/src/data/site.json'))
-# AA: every job's shifts come from the SignUpGenius export (sug_status.py writes data/sug_shifts.json, times only, no names)
-_sug = json.load(open('data/sug_shifts.json')) if AA and os.path.exists('data/sug_shifts.json') else {}
+AA = ev.PLAN == 'aa'   # AA Championships (Nov 3): shifts from the SUG export, AA timelines
+D = json.load(open(ev.plan_file())); S = json.load(open(f'{ev.APP}/site.json'))
+# AA: every job's shifts come from the SignUpGenius export (sug_status.py writes pipeline/sug_shifts.json, times only, no names)
+_SUGF = f'{ev.PIPE}/sug_shifts.json'
+_sug = json.load(open(_SUGF)) if AA and os.path.exists(_SUGF) else {}
 SUG_SHIFTS, SUG_ALLDAY = _sug.get('shifts', {}), set(_sug.get('allDay', []))
-K = json.load(open('data/kml.json'))
-for f in ('data/kml_v4.json', 'data/kml_n1.json', 'data/kml_n2.json', 'data/kml_n3.json', 'data/kml_n4.json', 'data/kml_n5.json'):   # n5 (Oct 22, KML v7): Volunteer Parking (Calvary Baptist Church), Overflow Parking
-    if os.path.exists(f): K.update(json.load(open(f)))
+K = ev.kml('kml', 'kml_v4', 'kml_n1', 'kml_n2', 'kml_n3', 'kml_n4', 'kml_n5')   # n5 (Oct 22, KML v7): Volunteer Parking (Calvary Baptist Church), Overflow Parking
 # Volunteer-only shapes (not in the KML): the truck part of Lot B (the early bands' five lanes, not the spectator rows) and the
 # truck attendant's spot on the Gate A truck lane where Lots A and B meet (they lead each truck to its lane).
-K['Lot A/B Director Check In'] = json.load(open('data/kml_n10.json'))['Lot A/B Director Check In']   # Nov 7 (Jarrett, KML 10): moved to the east end between Lots A and B
+K['Lot A/B Director Check In'] = ev.kml('kml_n10')['Lot A/B Director Check In']   # Nov 7 (Jarrett, KML 10): moved to the east end between Lots A and B
 K['Truck Lot B'] = [(88, 58), (306, 58), (306, 168), (88, 168)]
 K['Gate A truck post'] = [(72, 198)]
 K['Gate C truck post'] = [(1163, 292)]   # just inside Gate C, where the drive turns east to Lot C
@@ -246,7 +245,7 @@ def where(names):
         if p: out.append({'name': LABEL.get(n, n.strip()), 'pts': [[round(x, 1), round(y, 1)] for x, y in p]})
     return out
 
-code_f = f'{SITE}/tokens/crew-code.txt'
+code_f = f'{ev.TOKENS}/crew-code.txt'
 if not os.path.exists(code_f):
     os.makedirs(os.path.dirname(code_f), exist_ok=True)
     open(code_f, 'w').write(''.join(secrets.choice('ABCDEFGHJKMNPQRSTUVWXYZ23456789') for _ in range(10)) + '\n')
@@ -271,7 +270,7 @@ for r in V.ROLES:
                   'events': [[round(t, 1), s] for t, s in timeline(r.get('timeline'))]})
 OUT = {'sug': V.SUG, 'contacts': V.CONTACTS, 'mostNeeded': V.MOST_NEEDED, 'groups': [{'id': g, 'title': t, 'blurb': d} for g, t, d in V.GROUPS],
        'roles': roles}
-json.dump(OUT, open(f'{SITE}/src/data/volunteers.json', 'w'), separators=(',', ':'))
+json.dump(OUT, open(f'{ev.APP}/volunteers.json', 'w'), separators=(',', ':'))
 # The crew code's hash only goes to the internal site, never into the public bundle.
-json.dump({'crewHash': hashlib.sha256(CODE.upper().encode()).hexdigest()}, open(f'{SITE}/../internal/src/data/crew.json', 'w'))
+json.dump({'crewHash': hashlib.sha256(CODE.upper().encode()).hexdigest()}, open(f'{ev.APP}/crew.json', 'w'))
 print('volunteers.json', len(roles), 'roles,', sum(len(r['events']) for r in roles), 'timeline events; crew code in', code_f)

@@ -1,25 +1,27 @@
-"""Director packet maps for each visiting school (plan V1.x = north_flip_b).
-usage: python school_maps.py            -> out/school_maps/<slug>_vehicles.jpg, <slug>_band.jpg, index.json
+"""Director packet maps for each visiting school, from the event's plan (paths: ev.py).
+usage: EVENT=<id> python school_maps.py   -> events/<id>/out/school_maps/<slug>_vehicles.jpg, <slug>_band.jpg, index.json
 Map 1 (vehicles): truck route in + truck bay, bus route to drop-off, drop-off point, bus route to the bus lot, bus parking (approx.).
 Map 2 (band):     numbered walking steps from the bus drop through warm-up, the field, back to the trucks, the stands and the buses;
                   props path dashed."""
 import json, math, os, re
+import ev
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 from shapely.geometry import LineString
 Image.MAX_IMAGE_PIXELS = None
 
-D = json.load(open(f"out/plan_{os.environ.get('PLAN', 'north_flip_b')}_expected.json"))   # PLAN=aa: the AA Championships
-SITE = json.load(open('../site/src/data/site.json'))
-AA = os.environ.get('PLAN') == 'aa'   # the AA Championships: no critique room, no props drawn (not simulated)
-O = json.load(open('base/ortho.json')); S0, X0, Y0 = O['S'], O['X0'], O['Y0']
-BASE = Image.open('base/MHS_campus_ortho_clean.jpg').convert('RGB')
+D = json.load(open(ev.plan_file()))
+SITE = json.load(open(f'{ev.APP}/site.json'))
+AA = ev.PLAN == 'aa'   # the AA Championships: no critique room, no props drawn (not simulated)
+O = json.load(open(f'{ev.BASE}/ortho.json')); S0, X0, Y0 = O['S'], O['X0'], O['Y0']
+BASE = Image.open(ev.AERIAL).convert('RGB')
 BW, BH = BASE.size
 XMIN, XMAX, YMAX, YMIN = X0, X0 + BW / S0, Y0, Y0 - BH / S0
 L = SITE['layers']; ENTS = D['entities']
-OUT = 'out/school_maps'; os.makedirs(OUT, exist_ok=True)
+OUT = f'{ev.OUT}/school_maps'; os.makedirs(OUT, exist_ok=True)
 FONT = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
 FONTB = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
 if not os.path.exists(FONT): FONT = FONTB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+if not os.path.exists(FONT): FONT = FONTB = '/System/Library/Fonts/Supplemental/Arial Bold.ttf'   # macOS
 F = lambda s, b=False: ImageFont.truetype(FONTB if b else FONT, s)
 
 def fmt(t):

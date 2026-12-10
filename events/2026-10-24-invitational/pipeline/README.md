@@ -1,5 +1,9 @@
 # Miamisburg Invitational — site flow model
 
+> **Archived (Dec 10, 2026).** Kept as it ran for the Oct 24 Invitational. The paths below are the Invitational repo's:
+> `data/` and `base/` now live in `school/kml/` and `school/base/`, so these scripts don't run here without path changes.
+> The live Invitational repo (`~/source/Band Competition Planning`) is never changed.
+
 Everything here regenerates the animated site-flow page and the static master plan from data. Edit the data or the
 generator, run `python build.py`, publish `out/miamisburg_site_flow.html` (claude.ai artifact, Amplify, S3 — it's one
 self-contained file).

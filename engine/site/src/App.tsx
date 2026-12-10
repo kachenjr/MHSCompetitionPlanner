@@ -31,7 +31,7 @@ export function publicPage(route: string, parts: string[]) {
   if (route === 'school') return <School slugName={decodeURIComponent(parts[1] || '')} />;
   if (route === 'info') return <Info />;
   if (route === 'volunteer') return <Volunteer />;
-  if (route === 'finals') return <Finals />;   // "Made finals?" (one page for every school)
+  if (route === 'finals' && EVENT.finals) return <Finals />;   // "Made finals?" (one page for every school; events with finals)
   return null;
 }
 

@@ -1,9 +1,10 @@
 // The crew pages open from a shared link: ?crew=CODE. The code is checked against its hash and remembered on this device.
-import crew from '../data/crew.json';
+import crew from '@event/app/crew.json';
 import { sha256 } from './auth';
 import { OPEN_CREW } from './open';
+import { key } from '@site/lib/event';
 
-const KEY = 'invitational.crew';
+const KEY = key('crew');
 export function crewOk(): boolean { if (OPEN_CREW) return true; try { return localStorage.getItem(KEY) === crew.crewHash; } catch { return false; } }
 export function tryCrewCode(code: string): boolean {
   const h = sha256(code.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''));

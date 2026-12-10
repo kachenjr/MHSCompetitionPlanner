@@ -4,7 +4,7 @@ import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 // Code check. The client sends "role:CODEWORD" as the Authorization header. Two roles (Oct 29, simplified from the Invitational):
 //   control - the Control word, works any time
 //   crew    - the one day code every volunteer uses; works only between dayFrom and dayTo (so nobody can poke at it from home)
-// Parameter Store (CODES_PARAM) holds JSON: {"control":"VALHALLA","day":"WORD","dayFrom":"2026-11-06T00:00:00-05:00","dayTo":"2026-11-08T00:00:00-05:00"}.
+// Parameter Store (CODES_PARAM, the event's backend.codesParam) holds JSON: {"control":"WORD","day":"WORD","dayFrom":"2026-11-06T00:00:00-05:00","dayTo":"2026-11-08T00:00:00-05:00"}.
 // A word can be a list (old and new both work while you switch). Change it in the AWS console; read here at most every 2 minutes.
 // Several volunteer words, each with its own window (Nov 3: a test word that works now, the real word from Friday setup):
 //   "days": [{"word":"TESTWORD","from":"2026-11-03T00:00:00-05:00","to":"2026-11-06T17:00:00-05:00"}, {"word":"REALWORD","from":"2026-11-06T17:00:00-05:00","to":"2026-11-08T02:00:00-05:00"}]
@@ -20,7 +20,7 @@ const list = (v: unknown) => ([] as unknown[]).concat(v ?? []).map(c => norm(Str
 export async function codes(): Promise<Codes> {
   if (cache && Date.now() - cache.at < 120_000) return cache.codes;
   try {
-    const r = await ssm.send(new GetParameterCommand({ Name: process.env.CODES_PARAM || '/aa-championships/codes' }));
+    const r = await ssm.send(new GetParameterCommand({ Name: process.env.CODES_PARAM! }));
     cache = { at: Date.now(), codes: parseCodes(JSON.parse(r.Parameter?.Value || '{}')) };
   } catch (e) { console.error('codes', e); if (!cache) return { control: [], crew: [] }; }   // keep the last good list if Parameter Store hiccups
   return cache!.codes;

@@ -1,16 +1,18 @@
 """Who signed up for what, from SUG's "Print SignUp View" PDF export (or, AA Nov 3, its spreadsheet export), for Control's Sign-ups tab.
-   python3 sug_roster.py <export.pdf | export.csv | export.numbers> [../internal] [PASSPHRASE]
+   EVENT=<id> python3 sug_roster.py <export.pdf | export.csv | export.numbers> PASSPHRASE        (paths: ev.py)
 Names only (no emails or phone numbers). The internal site's files are public, so the roster is written ENCRYPTED to
-<internal>/src/data/roster.enc.json (AES-GCM, key = PBKDF2-SHA256 of the passphrase, default: the control code word from
-site/amplify/backend.ts). Control unlocks it with its own sign-in code word; anyone else just sees a locked box.
+events/<id>/app/roster.enc.json (AES-GCM, key = PBKDF2-SHA256 of the passphrase: use the event's Control word, which is only in
+Parameter Store, never in git). Control unlocks it with its own sign-in code word; anyone else just sees a locked box.
 Keep the PDF itself out of git: it has everyone's email."""
 import base64, json, os, re, subprocess, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
-PDF = sys.argv[1]; INTERNAL = sys.argv[2] if len(sys.argv) > 2 else '../internal'
-PASS = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith('--') else re.search(r"control:\s*'(\w+)'", open('../site/amplify/backend.ts').read())[1]
+import ev
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+if len(args) < 2: sys.exit('usage: sug_roster.py <export> <PASSPHRASE: the event\'s Control word>')
+PDF, PASS = args[0], args[1]
 SHEET = PDF.lower().endswith(('.numbers', '.csv'))   # AA (Nov 3): the spreadsheet export instead of the PDF (sug_load.py)
 if SHEET:
     import sug_load; asof = sug_load.asof_from(PDF); raw = []
@@ -68,7 +70,7 @@ salt, iv = os.urandom(16), os.urandom(12); ITER = 250000
 key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITER).derive(PASS.strip().upper().encode())
 ct = AESGCM(key).encrypt(iv, plain, None)
 b64 = lambda x: base64.b64encode(x).decode()
-json.dump({'v': 1, 'asOf': asof, 'iter': ITER, 'salt': b64(salt), 'iv': b64(iv), 'ct': b64(ct)}, open(f'{INTERNAL}/src/data/roster.enc.json', 'w'))
+json.dump({'v': 1, 'asOf': asof, 'iter': ITER, 'salt': b64(salt), 'iv': b64(iv), 'ct': b64(ct)}, open(f'{ev.APP}/roster.enc.json', 'w'))
 print('as of', asof, '|', len(items), 'jobs |', sum(len(s['slots']) for s in [{'slots': it['slots']} for it in items]), 'slots |',
       sum(n for it in items for s in it['slots'] for _, n in s['names']), 'people-spots | encrypted', len(ct), 'bytes')
 if '--show' in sys.argv:

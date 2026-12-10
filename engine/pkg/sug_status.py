@@ -1,9 +1,11 @@
 """Open SignUpGenius spots per job, from SUG's "Print SignUp View" PDF export, or (AA, Nov 3) its spreadsheet export.
-   python3 sug_status.py <export.pdf | export.csv | export.numbers> [../site] ['Oct 20, 10:34 PM']
+   EVENT=<id> python3 sug_status.py <export.pdf | export.csv | export.numbers> ['Oct 20, 10:34 PM']      (paths: ev.py)
 Writes <site>/src/data/sug_open.json: counts only (no names or emails), mapped onto our job ids. The volunteer pages show
 "N spots open" and the open shifts from it. The PDF itself has volunteers' names and emails: keep it out of git (notes/)."""
 import json, os, re, subprocess, sys
-PDF = sys.argv[1]; SITE = sys.argv[2] if len(sys.argv) > 2 else '../site'
+import ev
+PDF = sys.argv[1]
+if len(sys.argv) > 2 and sys.argv[2].startswith('../'): del sys.argv[2]   # the old [../site] argument
 SHEET = PDF.lower().endswith(('.numbers', '.csv'))   # AA (Nov 3): the spreadsheet export instead of the PDF (sug_load.py)
 if SHEET:
     import sug_load; asof = sys.argv[3] if len(sys.argv) > 3 else sug_load.asof_from(PDF); raw = []
@@ -46,7 +48,7 @@ if SHEET:
         same = next((x for x in items if MAP.get(x['title']) == MAP.get(it['title']) and MAP.get(it['title'])), None)
         if same: same['slots'] += it['slots']; same.setdefault('titles', [same['title']]).append(it['title'])
         else: items.append(it)
-    BANDS = [b['name'] for b in json.load(open(f'{SITE}/src/data/site.json'))['bands']]
+    BANDS = [b['name'] for b in json.load(open(f'{ev.APP}/site.json'))['bands']]
 def band(note):   # SUG slot note -> short band name ("Kings High School" -> "Kings"; AA: "Monrovia Bulldog Brigade" -> "Monrovia")
     if SHEET:
         hit = [b for b in BANDS if b.lower() in note.lower()]
@@ -76,7 +78,7 @@ for it in items:
         out[i] = {'sug': it['title'], 'sugAll': it.get('titles', [it['title']]), 'open': sum(x[1] for x in sl), 'cap': sum(x[2] for x in sl), 'slots': sl, 'friend': i in ONE_PER_SLOT}
 need = sorted((r for r in out.items() if r[1]['open'] > 0 and r[0] != 'director-checkin-c'), key=lambda r: -r[1]['open'])
 most = [k for k, v in need if k != 'bakers'][:7]
-json.dump({'asOf': asof, 'roles': out, 'mostNeeded': most}, open(f'{SITE}/src/data/sug_open.json', 'w'), indent=1)
+json.dump({'asOf': asof, 'roles': out, 'mostNeeded': most}, open(f'{ev.APP}/sug_open.json', 'w'), indent=1)
 if SHEET:   # shift times per job from the SUG (no names), for build_volunteers.py: the job pages show the SUG's own shifts
     sh = {}; allday = set()
     for it in items:
@@ -86,7 +88,7 @@ if SHEET:   # shift times per job from the SUG (no names), for build_volunteers.
                 w = [x['start'], x['end'], band(x['note']) if it['title'] == 'Band Guides' else '']
                 if w not in sh.setdefault(i, []): sh[i].append(w)
     for v in sh.values(): v.sort()
-    json.dump({'asOf': asof, 'shifts': sh, 'allDay': sorted(allday - set(sh))}, open('data/sug_shifts.json', 'w'), indent=0); print('data/sug_shifts.json', len(sh), 'jobs')
+    json.dump({'asOf': asof, 'shifts': sh, 'allDay': sorted(allday - set(sh))}, open(f'{ev.PIPE}/sug_shifts.json', 'w'), indent=0); print('pipeline/sug_shifts.json', len(sh), 'jobs')
     # First names per shift for the crew app's job pages (Jarrett, Nov 4: "add first names as the shifts are listed"). FIRST NAMES
     # ONLY, in plain text: anyone with the link can read them (he chose that). Two different people with the same first name in one
     # shift get a last initial; someone who took 2 spots shows "Sue (2)". open = spots still open (band guides: 1 per band slot).
@@ -100,7 +102,7 @@ if SHEET:   # shift times per job from the SUG (no names), for build_volunteers.
             for x in it['slots']:
                 op = (1 if not x['names'] else 0) if i in ONE_PER_SLOT else max(0, x['cap'] - x['filled'])
                 nm.setdefault(i, []).append([x['start'], x['end'], band(x['note']) if it['title'] == 'Band Guides' else '', firsts(x['firsts']), op])
-    p = f'{SITE}/../internal/src/data/shift_names.json'
+    p = f'{ev.APP}/shift_names.json'
     json.dump({'asOf': asof, 'roles': nm}, open(p, 'w'), indent=0); print(p, sum(len(s[3]) for v in nm.values() for s in v), 'names')
 print('as of', asof, '|', len(items), 'SUG items |', sum(v['open'] for k, v in out.items() if k != 'director-checkin-c'), 'open spots | most needed', most)
 if unmapped: print('NOT MAPPED:', unmapped)

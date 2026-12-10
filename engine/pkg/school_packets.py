@@ -1,17 +1,18 @@
 """Director packets (one per school) from the V1.x plan + out/school_maps/index.json.
-usage: python school_packets.py --site ../site                       -> site/src/data/packets.json, site/public/packets/<slug>.pdf + map images
+usage: EVENT=<id> python school_packets.py                           -> events/<id>/app/packets.json, events/<id>/public/packets/<slug>.pdf + map images
        python school_packets.py <docids.json> <blobs.json> <outdir>  -> update calls for the School Packets Claude doc (one tab per school)"""
 import json, sys, os, re, shutil
-D = json.load(open(f"out/plan_{os.environ.get('PLAN', 'north_flip_b')}_expected.json"));   # PLAN=aa: AA
-SITE = json.load(open('../site/src/data/site.json'))
-AA = os.environ.get('PLAN') == 'aa'   # the AA Championships (Nov 2): prelims + finals, no critique room, no finalist guesses anywhere
-EV_NAME, EV_DATE = (SITE['title'], 'Saturday, November 7, 2026') if AA else ('Miamisburg Invitational', 'Saturday, October 24, 2026')
+import ev
+D = json.load(open(ev.plan_file()))
+SITE = json.load(open(f'{ev.APP}/site.json'))
+AA = ev.PLAN == 'aa'   # the AA Championships (Nov 2): prelims + finals, no critique room, no finalist guesses anywhere
+EV_NAME, EV_DATE = (SITE['title'] if AA else ev.CFG['name']), ev.CFG['dateLong']
 FINALS_TXT = ('**Prelims awards at 4:30 PM.** The top 10 are announced there. **Be sure to draw your finals number at director check-in:** '
               'if you make finals, it sets your order, and the **higher your number, the later you perform** (number 1 performs first). Finals start **7:00 PM**. **Full retreat:** after the last finals band performs, all ten finalists report to the **main field entrance** for the '
               'retreat before finals awards at **9:45 PM** (more details from the band directors to come).')
-IDX = json.load(open('out/school_maps/index.json'))
-SITE_MODE = sys.argv[1:2] == ['--site']
-if SITE_MODE: site_dir = sys.argv[2]; ids = {'tabs': {}}; blobs = {}; out = None
+IDX = json.load(open(f'{ev.OUT}/school_maps/index.json'))
+SITE_MODE = len(sys.argv) < 2 or sys.argv[1:2] == ['--site']   # the site's packets (the default); the old --site <dir> is ignored
+if SITE_MODE: ids = {'tabs': {}}; blobs = {}; out = None
 else: ids = json.load(open(sys.argv[1])); blobs = json.load(open(sys.argv[2])); out = sys.argv[3]; os.makedirs(out, exist_ok=True)
 PACKETS = {}
 
@@ -185,12 +186,12 @@ for b in SITE['bands']:
 if SITE_MODE:
     import html as H
     from PIL import Image
-    pub = f'{site_dir}/public/packets'; os.makedirs(pub, exist_ok=True)
+    pub = f'{ev.PUBLIC}/packets'; os.makedirs(pub, exist_ok=True)
     for sl, p in PACKETS.items():   # web-size copies of the two maps
         for k in (('band',) if p.get('host') else ('vehicles', 'band')):
-            im = Image.open(f'out/school_maps/{sl}_{k}.jpg'); im = im.resize((1300, round(im.height * 1300 / im.width)), Image.LANCZOS)
+            im = Image.open(f'{ev.OUT}/school_maps/{sl}_{k}.jpg'); im = im.resize((1300, round(im.height * 1300 / im.width)), Image.LANCZOS)
             im.save(f'{pub}/{sl}_{k}.jpg', 'JPEG', quality=80, optimize=True)
-    json.dump(PACKETS, open(f'{site_dir}/src/data/packets.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(PACKETS, open(f'{ev.APP}/packets.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print('packets.json', len(PACKETS), 'schools')
     import base64
     uri = lambda f: 'data:image/jpeg;base64,' + base64.b64encode(open(f, 'rb').read()).decode()
@@ -201,8 +202,8 @@ table{border-collapse:collapse;width:100%;font-size:9.5pt}th,td{border-bottom:1p
 td.t{white-space:nowrap;font-variant-numeric:tabular-nums}ol{margin:6pt 0 0 16pt;padding:0}li{margin:0 0 2pt;font-size:9.5pt}.map{display:block;max-width:100%;max-height:4.55in;margin:6pt auto 0}
 .pb{break-before:page}ul.gtk{margin:4pt 0 0 14pt;padding:0}ul.gtk li{font-size:8.5pt;margin:0 0 1pt}.note{color:#5c677d;font-size:9pt}
 .sponsor{float:right;margin:0 0 6pt 12pt;text-align:center;text-decoration:none;color:#4a4b4e;font-size:7.5pt;font-weight:600}.sponsor img{display:block;width:1.45in;height:auto;margin:0 auto 2pt}"""
-    _kh = 'data:image/svg+xml;base64,' + base64.b64encode(open(f'{site_dir}/public/brand/kettering-health-logo.svg', 'rb').read()).decode()
-    SPONSOR = f'<a class="sponsor" href="https://ketteringhealth.org/"><img src="{_kh}" alt="Kettering Health">Supported by Kettering Health Network</a>'   # sponsor, top right of page 1
+    _kh = 'data:image/svg+xml;base64,' + base64.b64encode(open(f'{ev.SCHOOL_PUBLIC}/brand/kettering-health-logo.svg', 'rb').read()).decode()
+    SPONSOR = '' if not ev.CFG.get('sponsor') else f'<a class="sponsor" href="https://ketteringhealth.org/"><img src="{_kh}" alt="Kettering Health">Supported by Kettering Health Network</a>'   # sponsor, top right of page 1
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:

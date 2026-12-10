@@ -1,0 +1,13 @@
+{
+  "status": "archived",
+  "archivedNote": "ran Oct 24, 2026; its code is frozen in ~/source/Band Competition Planning (GitHub CompetitionParkingPlanner, 152985c)",
+  "kind": "field",
+  "name": "Miamisburg Invitational",
+  "short": "Invitational",
+  "day": "2026-10-24",
+  "date": "Saturday, October 24, 2026",
+  "dateShort": "Oct 24, 2026",
+  "venue": "Miamisburg High School",
+  "domains": { "public": "https://invitational.miamisburgboosters.org/", "internal": "https://internal-invitational.miamisburgboosters.org/" },
+  "backend": { "codesParam": "/invitational/role-codes" }
+}

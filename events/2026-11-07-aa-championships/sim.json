@@ -1,0 +1,11 @@
+{
+  "title": "AA Championships · Nov 7, 2026",
+  "prelims_awards": 990,
+  "finals_start": 1140,
+  "finals_awards": 1305,
+  "finalists": ["Highlands", "Taylor", "Batesville", "Martha Layne Collins", "Henry County", "Ballard", "Colerain", "Rowan County", "Simon Kenton", "Indian Hill"],
+  "stay_if_drive_under_min": 60,
+  "buses_if_unknown": 2,
+  "marks": [[430, "First check-in"], [555, "First performance"], [850, "Last check-in"], [990, "Prelims awards"], [1140, "Finals"], [1305, "Finals awards"]],
+  "views": {"Whole site": [-60, 1620, 420, -1345], "Lots A & B": [20, 470, 360, 40], "Lot C & behind school": [960, 1500, 200, -280], "Bus lot": [480, 1480, -1180, -1360]}
+}

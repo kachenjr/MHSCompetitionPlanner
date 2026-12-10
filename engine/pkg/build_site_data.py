@@ -1,19 +1,21 @@
-"""Export the chosen plan (V1.x = PLAN north_flip_b) for the event website.
-usage: python build_site_data.py [../site]
-writes  <site>/src/data/site.json         bands, schedule, bays, truck/bus routes, map layers (no spectator cars)
-        <site>/public/map/ortho.jpg        the aerial, 2400 px wide
-        <site>/public/sim/index.html       the animation (this plan only, cars off by default; ?t=<min after 10:00>&cars=0&cx=&cy=&z=)"""
+"""Export the event's chosen plan for its website (paths: ev.py).
+usage: EVENT=<id> python build_site_data.py        (or the current event)
+reads   events/<id>/out/plan_<PLAN>_expected.json   (PLAN = event.json pipeline.plan)
+writes  events/<id>/app/site.json            bands, schedule, bays, truck/bus routes, map layers (no spectator cars)
+        school/public/map/ortho.jpg          the aerial, 2400 px wide (the same for every event)
+        events/<id>/public/sim/<page>.html   the animation (this plan only, cars off by default; ?t=<min after 10:00>&cars=0&cx=&cy=&z=);
+                                             sources from event.json pipeline.sim [[out file, page], ...]"""
 import json, math, sys, os, io
+import ev
 from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
-SITE=sys.argv[1] if len(sys.argv)>1 else '../site'
-PLAN=os.environ.get('PLAN','north_flip_b')   # PLAN=aa: the AA Championships (gen_aa.py + build_aa_sim.py first)
-D=json.load(open(f'out/plan_{PLAN}_expected.json')); S=D['static']; K=S['kml']
-os.makedirs(f'{SITE}/src/data',exist_ok=True); os.makedirs(f'{SITE}/public/map',exist_ok=True); os.makedirs(f'{SITE}/public/sim',exist_ok=True)
+PLAN=ev.PLAN   # AA: 'aa' (gen_aa.py + build_aa_sim.py first)
+D=json.load(open(ev.plan_file())); S=D['static']; K=S['kml']
+os.makedirs(f'{ev.SCHOOL_PUBLIC}/map',exist_ok=True); os.makedirs(f'{ev.PUBLIC}/sim',exist_ok=True)
 # ---- map image + transform (same as the animation page)
-im=Image.open('base/MHS_campus_ortho_clean.jpg').convert('RGB'); w,h=im.size; sc=2400/w
-small=im.resize((2400,int(h*sc)),Image.LANCZOS); small.save(f'{SITE}/public/map/ortho.jpg','JPEG',quality=76,optimize=True)
-o=json.load(open('base/ortho.json')); MAP={'S':o['S']*sc,'X0':o['X0'],'Y0':o['Y0'],'W':small.size[0],'H':small.size[1],'img':'map/ortho.jpg'}
+im=Image.open(ev.AERIAL).convert('RGB'); w,h=im.size; sc=2400/w
+small=im.resize((2400,int(h*sc)),Image.LANCZOS); small.save(f'{ev.SCHOOL_PUBLIC}/map/ortho.jpg','JPEG',quality=76,optimize=True)
+o=json.load(open(f'{ev.BASE}/ortho.json')); MAP={'S':o['S']*sc,'X0':o['X0'],'Y0':o['Y0'],'W':small.size[0],'H':small.size[1],'img':'map/ortho.jpg'}
 lat0=39.6276; lon0=-84.2608; mx=111320*math.cos(math.radians(lat0))*3.28084; my=110574*3.28084
 GEO={'lat0':lat0,'lon0':lon0,'ftPerDegLon':mx,'ftPerDegLat':my}   # x_ft=(lon-lon0)*ftPerDegLon, y_ft=(lat-lat0)*ftPerDegLat
 R=lambda p:[round(p[0],1),round(p[1],1)]
@@ -88,15 +90,15 @@ for b in D['bands']:
                   'props':props,'host':bool(b.get('host')),'directorCheckin':('AB' if b['area'] in('A','A2','B') else 'C' if b['area'] in('C','L') else None),'gateIn':first_gate(trucks[0]['routeIn']) if trucks else None,'gateOut':first_gate(trucks[0]['routeOut'][::-1]) if trucks else None})
 import re as _re
 for b in bands:   # which bands have a field logo (site/public/logos/<slug>.png, from band_logos.py)
-    lg=_re.sub(r'[^a-z0-9]+','_',b['name'].lower()).strip('_'); b['logo']=lg if os.path.exists(f'{SITE}/public/logos/{lg}.png') else None
+    lg=_re.sub(r'[^a-z0-9]+','_',b['name'].lower()).strip('_'); b['logo']=lg if os.path.exists(f'{ev.PUBLIC}/logos/{lg}.png') else None
 bands.sort(key=lambda x:x['checkin'])
 spec={'regularDay':S['spec_caps']['regular'],'regularEvening':S['spec_caps']['regular']+S['spec_caps']['evening_extra'],'handicap':S['spec_caps']['hc'],
       'lateOpens':S.get('row1_opens'),'awards':S['awards']}
 EVT=S.get('event',{})
-OUT={'title':EVT.get('title','Miamisburg Invitational'),'date':EVT.get('date','2026-10-24'),'tz':'America/New_York','t0':'10:00','plan':S['scenario'],'version':'AA' if PLAN=='aa' else 'V1.4',
+OUT={'title':EVT.get('title',ev.CFG['name']),'date':EVT.get('date',ev.CFG['day']),'tz':'America/New_York','t0':'10:00','plan':S['scenario'],'version':ev.PIPELINE.get('version','AA' if PLAN=='aa' else PLAN),
      'map':MAP,'geo':GEO,'layers':LAYERS,'bays':BAYS,'parkBays':S.get('parkBays',[]),'bands':bands,'spectators':spec}
-json.dump(OUT,open(f'{SITE}/src/data/site.json','w'),separators=(',',':'))
-print('site.json', round(os.path.getsize(f'{SITE}/src/data/site.json')/1e3),'kB,',len(bands),'bands')
+json.dump(OUT,open(f'{ev.APP}/site.json','w'),separators=(',',':'))
+print('site.json', round(os.path.getsize(f'{ev.APP}/site.json')/1e3),'kB,',len(bands),'bands')
 # ---- simulation page: this plan only, image as a file, URL params
 def write_sim(src, dst):
     tpl=open(src).read()
@@ -136,6 +138,6 @@ def write_sim(src, dst):
      set(matchMedia('(max-width: 700px)').matches);tick();setInterval(tick,1000);b.addEventListener('click',()=>{set(!S.classList.contains('folded'));tick();});})();</script>"""
     COPY='<div id="cpy" style="position:fixed;right:8px;bottom:4px;font:10px/1.2 sans-serif;color:#fff;opacity:.55;pointer-events:none;z-index:5">© 2026 Short Guy Studios</div>'   # Jarrett, Oct 29: small copyright on every page
     assert html.count('</body>')==1; html=html.replace('</body>',COPY+LEGEND+STATS+PARAMS)
-    open(f'{SITE}/public/sim/{dst}','w').write(html); print('sim page',dst,round(len(html)/1e6,2),'MB')
+    open(f'{ev.PUBLIC}/sim/{dst}','w').write(html); print('sim page',dst,round(len(html)/1e6,2),'MB')
 # AA: the public page ends at the peak (prelims awards); the crew site links the whole day (sim/full.html)
-for src, dst in ([('out/aa_sim_public.html','index.html'),('out/aa_sim.html','full.html')] if PLAN=='aa' else [('out/miamisburg_plans_compare.html','index.html')]): write_sim(src, dst)
+for src, dst in ev.PIPELINE.get('sim', [[f'plan_{PLAN}_compare.html', 'index.html']]): write_sim(os.path.join(ev.OUT, src), dst)

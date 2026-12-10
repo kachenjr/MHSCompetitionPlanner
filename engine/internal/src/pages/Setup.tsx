@@ -12,7 +12,8 @@ import { personLabel } from '../lib/auth';
 import { toast } from '../lib/notify';
 import { ConnBar, Sheet } from '../components/Common';
 import { VolBar } from '../components/VolBar';
-import { DAYS, PRACTICE_UNTIL, TASK_KINDS, TEARDOWN_FROM, dayOf, taskState, tasksFor, type Phase, type SetupTask } from '../data/setupTasks';
+import { DAYS, PRACTICE_UNTIL, SETUP_WHEN, TASK_KINDS, TEARDOWN_FROM, TEARDOWN_WHEN, dayOf, taskState, tasksFor, type Phase, type SetupTask } from '../lib/setup';
+import { ASK_FOR } from '@event/app/places';
 
 
 /** A drawing of an A-frame sign with its insert's words, so the crew can match insert to spot. A real photo (task.photo, a file in
@@ -58,12 +59,12 @@ export default function Setup({ phase: initial }: { phase?: Phase }) {
   const visible = (t: SetupTask) => { const st = stOf(t.id); return show === 'all' || (show === 'open' ? st?.state !== 'done' : st?.by === sName); };
   return (<section className="setup">
     {c && <ConnBar />}<VolBar />
-    <PageHead eyebrow={tear ? 'After finals awards' : 'Friday 6:00 to 9:00 PM, then Saturday morning'} title={tear ? 'Teardown checklist' : 'Setup checklist'}>
+    <PageHead eyebrow={tear ? TEARDOWN_WHEN : SETUP_WHEN} title={tear ? 'Teardown checklist' : 'Setup checklist'}>
       <p>{tear ? 'Everything that went out comes back. Pick a task, tap “I’m on it”, bring it back where it says, then tap “Done”.'
-        : 'One person per task (bring a friend if it’s heavy). Pick one, tap “I’m on it”, set it out where it says, then tap “Done”.'} Not sure? Ask for Jarrett or Jason.</p>
+        : 'One person per task (bring a friend if it’s heavy). Pick one, tap “I’m on it”, set it out where it says, then tap “Done”.'} Not sure? Ask for {ASK_FOR}.</p>
     </PageHead>
     {practice && <div className="card practicebar"><b>Practice run.</b> Try it, no code needed: pick a task, tap “I’m on it” and “Done”. Your taps stay on this phone and aren’t saved.
-      The real checklist starts {fmtT(PRACTICE_UNTIL)}, an hour before setup (6:00 PM Friday); from then you sign in with the volunteer code.</div>}
+      The real checklist starts {fmtT(PRACTICE_UNTIL)}, an hour before setup ({fmtT(PRACTICE_UNTIL + 60)}); from then you sign in with the volunteer code.</div>}
     <div className="card setupbar">
       <div className="prog"><b>{p.done} of {p.total} done</b>{p.on > 0 && <span> · {p.on} in progress</span>}<span className="track"><i style={{ width: `${(100 * p.done) / p.total}%` }} /></span></div>
       <div className="row">

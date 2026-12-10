@@ -5,13 +5,13 @@ from PIL import Image, ImageEnhance
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get('REPO', os.path.join(HERE, '..', '..'))
-SITE = json.load(open(os.path.join(ROOT, 'pkg/base/site_oct24.json')))   # campus geometry as exported Oct 24 (site.json now holds the current event)
+SITE = json.load(open(os.path.join(ROOT, '../school/base/site_oct24.json')))   # campus geometry as exported Oct 24 (site.json now holds the current event)
 K = {}
 for f in ['kml', 'kml_v4', 'kml_n1', 'kml_n2', 'kml_n3', 'kml_n4', 'kml_n5']:
-    d = json.load(open(os.path.join(ROOT, f'pkg/data/{f}.json')))
+    d = json.load(open(os.path.join(ROOT, f'../school/kml/{f}.json')))
     for k, v in d.items(): K[k] = v['pts'] if isinstance(v, dict) else v
-O = json.load(open(os.path.join(ROOT, 'pkg/base/ortho.json')))
-ORTHO = Image.open(os.path.join(ROOT, 'pkg/base/MHS_campus_ortho_clean.jpg')).convert('RGB')
+O = json.load(open(os.path.join(ROOT, '../school/base/ortho.json')))
+ORTHO = Image.open(os.path.join(ROOT, '../school/base/MHS_campus_ortho_clean.jpg')).convert('RGB')
 
 AB, CC, BUS, LANE = '#1d5fd0', '#a3279f', '#e07b00', '#1b2a4a'
 SHUT, DIR = '#0b8a84', '#1e7a35'

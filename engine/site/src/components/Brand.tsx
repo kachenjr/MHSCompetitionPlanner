@@ -1,17 +1,21 @@
-/** Show-theme pieces from the 2026 MSBA Class AA Championships shirt art (Northwest Designs Ink, used with permission): the dark
- *  stage with red and gold fireworks, the red-and-gold wave, and the page header band. © 2026 Short Guy Studios. */
+/** Show-theme pieces: the event's art on the dark stage, the two-color wave, and the page header band. The art, mark and colors
+ *  are the event's (event.json "brand" and "theme"); AA's came from its shirt art. © 2026 Short Guy Studios. */
 import type { ReactNode } from 'react';
 import { EVENT } from '../lib/event';
+import { SPONSOR } from '@school/school';
 
 const BASE = './';   // vite base is './' and routes are hash-only, so relative asset URLs always resolve
-export const ART = `${BASE}brand/msba-aa-1200.webp`;
-export const ART_SM = `${BASE}brand/msba-aa-600.webp`;
-export const M_LOGO = `${BASE}brand/aa-64.png`;   // the MSBA AA mark (header, footer)
+const B = EVENT.brand ?? {};
+export const ART = B.art ? BASE + B.art : null;
+export const ART_SM = B.artSmall ? BASE + B.artSmall : ART;
+export const M_LOGO = BASE + (B.mark ?? 'icon.svg');   // the event's mark (header, footer)
 
-/** The shirt art. Transparent background: it is meant to sit on the dark stage. */
+/** The event art (transparent background, meant to sit on the dark stage); until an event has art, its name as a title card. */
 export function ShowArt({ className = '' }: { className?: string }) {
-  return <img className={'showart ' + className} src={ART} srcSet={`${ART_SM} 600w, ${ART} 1200w`} sizes="(max-width: 640px) 92vw, 560px"
-    width={1200} height={1018} alt={`${EVENT.name} ${EVENT.date}`} decoding="async" />;
+  if (!ART) return <div className={'showart titlecard ' + className}><b>{EVENT.brandTop}</b><span>{EVENT.brandSub}</span></div>;
+  const [w, h] = B.artSize ?? [1200, 1018];
+  return <img className={'showart ' + className} src={ART} srcSet={ART_SM && ART_SM !== ART ? `${ART_SM} 600w, ${ART} 1200w` : undefined} sizes="(max-width: 640px) 92vw, 560px"
+    width={w} height={h} alt={`${EVENT.name} ${EVENT.date}`} decoding="async" />;
 }
 
 /** Red-and-gold wave bars (the shirt's red and gold inks). Deterministic, so it never jitters between renders. */
@@ -44,7 +48,7 @@ export function PageHead({ eyebrow, title, back, children }: { eyebrow?: string;
 export const COPYRIGHT = '© 2026 Short Guy Studios. All rights reserved.';
 export function Copyright() { return <p className="copyright">{COPYRIGHT}</p>; }
 
-/** Site footer: the AA mark and the event line. */
+/** Site footer: the event mark and the event line. */
 export function SiteFooter() {
   return (<footer className="sitefoot">
     <Wave bars={64} />
@@ -68,15 +72,16 @@ export function StarIcon() {
   </svg>);
 }
 
-/** Sponsor: Kettering Health Network. On the home page, General information, the visiting schools list, school pages and Made finals?.
- *  Nov 5 (Jarrett): the logo links to Kettering Sports Medicine, with its phone number under the logo (tap to call). */
-const SPONSOR_URL = 'https://ketteringhealth.org/services-treatments/orthopedics/sports-medicine/';
+/** The sponsor (school/school.ts; shown when event.json "sponsor" is true). On the home page, General information, the visiting
+ *  schools list, school pages and Made finals?. Nov 5 (Jarrett): the logo links to the sponsor, with a tap-to-call number under it. */
 export function Sponsor() {
+  if (!EVENT.sponsor) return null;
+  const S = SPONSOR;
   return (<div className="sponsor">
-    <a className="sponsorlink" href={SPONSOR_URL} target="_blank" rel="noopener" aria-label="Supported by Kettering Health Network: Sports Medicine (opens ketteringhealth.org)">
-      <img src={`${BASE}brand/kettering-health-logo.svg`} width={200} height={58} alt="Kettering Health" />
-      <span>Supported by Kettering Health Network</span>
+    <a className="sponsorlink" href={S.url} target="_blank" rel="noopener" aria-label={`${S.line} (opens ${new URL(S.url).hostname})`}>
+      <img src={BASE + S.logo} width={S.logoSize[0]} height={S.logoSize[1]} alt={S.name} />
+      <span>{S.line}</span>
     </a>
-    <a className="sponsortel" href="tel:+19373953920">Kettering Sports Medicine <b>(937) 395-3920</b></a>
+    <a className="sponsortel" href={`tel:${S.tel}`}>{S.telLabel} <b>{S.telShow}</b></a>
   </div>);
 }

@@ -4,6 +4,7 @@ import { askNotify, notifyPermission } from '../lib/notify';
 import { fmtShort } from '@site/lib/site';
 import type { Activity } from '../lib/backend';
 import { personLabel } from '../lib/auth';
+import { key } from '@site/lib/event';
 
 export function ConnBar() {
   const { backend, ready, error } = useLive(); const [perm, setPerm] = useState(notifyPermission());
@@ -47,7 +48,7 @@ export function NamePrompt({ card, roleLabel, initial = '', onSave, onClose }: {
 }
 
 /** Header envelope: messages for me (to everyone, my role or me), with an unread count, for anyone who missed the pop-up. */
-const readKey = (name: string) => 'invitational.msgRead.' + name;
+const readKey = (name: string) => key('msgRead.') + name;
 const getRead = (name: string) => { try { return localStorage.getItem(readKey(name)) ?? ''; } catch { return ''; } };
 export function MsgButton() {
   const { live, s } = useLive(); const [open, setOpen] = useState(false); const [read, setRead] = useState(() => getRead(s.name));

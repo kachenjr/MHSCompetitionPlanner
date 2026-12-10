@@ -1,20 +1,21 @@
-# AWS Amplify builds for the two event websites. One repo, two Amplify apps, split by folder (monorepo):
-#   site/      public app   aa.miamisburgboosters.org            deploys the backend (pipeline-deploy)
-#   internal/  internal app internal-aa.miamisburgboosters.org   frontend only; uses the public app's backend
-# In each Amplify app tick "My app is a monorepo" and enter its folder (site or internal). Amplify only rebuilds the app
-# whose folder changed. The internal app also uses site/ code and files, so `npm run build` / `npm run data` in site/
-# refresh internal/src/data/stamp.json: commit it and the internal app rebuilds too.
-# npm install (not npm ci): npm ci rejects this lock file because of an npm bug with the Amplify/CDK
-# packages' nested dependencies ("Missing: ... from lock file") even when the lock is freshly generated.
+# AWS Amplify builds. Every event has TWO Amplify apps, both connected to this repo on the branch live/<event-id>:
+#   public app    app root engine/site       env EVENT=<event-id>   deploys the event's backend (pipeline-deploy)
+#   internal app  app root engine/internal   env EVENT=<event-id>   frontend only; uses the public app's backend
+# In each app tick "My app is a monorepo", enter the app root, and set the environment variable EVENT. Amplify rebuilds an app only
+# when files under its app root change, so scripts/stamp.mjs writes engine/{site,internal}/stamps/<event-id>.json: an event's data
+# change still rebuilds its two apps. Promote main to an event with scripts/promote.sh <event-id> (docs/RELEASING.md).
+# npm install (not npm ci): npm ci rejects this lock file because of an npm bug with the Amplify/CDK packages' nested dependencies.
 version: 1
 applications:
-  - appRoot: site
+  - appRoot: engine/site
     backend:
       phases:
         build:
           commands:
             - nvm install 22
             - node -v
+            - node ../../scripts/check-deploy.mjs
+            - node ../../scripts/use-event.mjs "$EVENT"
             - npm install --no-audit --no-fund --cache .npm --prefer-offline
             - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
     frontend:
@@ -22,9 +23,10 @@ applications:
         preBuild:
           commands:
             - nvm install 22
+            - node ../../scripts/use-event.mjs "$EVENT"
         build:
           commands:
-            - cp amplify_outputs.json public/amplify_outputs.json
+            - cp amplify_outputs.json ../current-event/public/amplify_outputs.json
             - npm run build
       artifacts:
         baseDirectory: dist
@@ -35,18 +37,20 @@ applications:
           - .npm/**/*
           - node_modules/**/*
 
-  - appRoot: internal
+  - appRoot: engine/internal
     frontend:
       phases:
         preBuild:
           commands:
             - nvm install 22
             - node -v
-            # packages come from site/ (internal/node_modules is a link to ../site/node_modules)
+            - node ../../scripts/check-deploy.mjs
+            # packages come from engine/site (internal/node_modules is a link to ../site/node_modules)
             - (cd ../site && npm install --no-audit --no-fund --cache ../internal/.npm --prefer-offline)
             - ln -sfn ../site/node_modules node_modules
-            # same backend as the public site: copy its published outputs (override with SHARED_BACKEND_URL)
-            - curl -fsS "${SHARED_BACKEND_URL:-https://aa.miamisburgboosters.org}/amplify_outputs.json" -o ../site/public/amplify_outputs.json
+            - node ../../scripts/use-event.mjs "$EVENT"
+            # same backend as the event's public site: copy its published outputs (override with SHARED_BACKEND_URL)
+            - curl -fsS "${SHARED_BACKEND_URL:-$(node -p "require('../current-event/event.json').domains.public")}amplify_outputs.json" -o ../current-event/public/amplify_outputs.json
         build:
           commands:
             - npm run build

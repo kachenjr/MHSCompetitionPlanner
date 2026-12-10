@@ -5,12 +5,13 @@
 // so switching jobs never needs another code. Each phone gets its own identity per screen ("Parking 7F3") plus the name they type.
 import { checkToken } from './backend';
 import { nowT } from '@site/lib/clock';
-import { PRACTICE_UNTIL } from '../data/setupTasks';
+import { PRACTICE_UNTIL } from './setup';
+import { key } from '@site/lib/event';
 
 export type Role = 'control' | 'staff' | 'guide' | 'crew';   // staff / guide / crew all sign in with the day code; the job picks which
 /** token = "control:CODE" or "crew:CODE" (the day code, for staff, guide and crew); name = this phone's identity for the role (Parking 7F3); display = the person's own name */
 export interface Session { token: string; role: Role; name: string; display?: string; preview?: boolean }
-const KEY = 'invitational.session';
+const KEY = key('session');
 export const ROLES: Role[] = ['staff', 'guide', 'control', 'crew'];
 const CARD: Record<Role, string> = { staff: 'Parking', guide: 'Guide', control: 'Control', crew: 'Volunteer' };
 
@@ -39,7 +40,7 @@ export function sha256(msg: string): string {
 
 /** This phone's identity for a role, e.g. "Parking 7F3" (kept, so signing in again keeps your post / band). */
 function cardFor(role: Role): string {
-  const k = 'invitational.tag';   // one tag per phone on every role ("Parking 7F3", "Guide 7F3"): a job change keeps the volunteer's row
+  const k = key('tag');   // one tag per phone on every role ("Parking 7F3", "Guide 7F3"): a job change keeps the volunteer's row
   try { const t = localStorage.getItem(k); if (t) return `${CARD[role]} ${t}`; } catch { /* private mode */ }
   const t = Array.from({ length: 3 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
   try { localStorage.setItem(k, t); } catch { /* private mode */ }
@@ -55,7 +56,7 @@ const tokenRole = (r: Role) => (r === 'control' ? 'control' : 'crew');
 // tapped (its pretend check-in included), so Saturday starts clean with the real code from volunteer check-in.
 export const PREVIEW_WORD = 'PREVIEW';
 export const previewOpen = () => nowT() < PRACTICE_UNTIL;
-const PREVIEW_KEYS = ['invitational.vol', 'invitational.log', 'invitational.pos', 'invitational.lot'];
+const PREVIEW_KEYS = [key('vol'), key('log'), key('pos'), key('lot')];
 /** forget a preview session and everything it wrote on this phone */
 export function leavePreview() {
   try { for (const k of PREVIEW_KEYS) localStorage.removeItem(k); localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch { /* private mode */ }
@@ -81,7 +82,7 @@ export function setRole(role: Role) {
 // The phone remembers its sign-in (localStorage). A tab signed in by its own ?t= link keeps that identity for the tab
 // (sessionStorage), so one computer can run a parking, a guide and a control tab side by side for a rehearsal.
 // Typed names are remembered per identity on this device, so signing in again doesn't ask twice.
-const NAMES = 'invitational.names';
+const NAMES = key('names');
 function names(): Record<string, string> { try { return JSON.parse(localStorage.getItem(NAMES) || '{}'); } catch { return {}; } }
 export function getSession(): Session | null {
   try { const s = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); if (!s) return null; const j = JSON.parse(s) as Session;

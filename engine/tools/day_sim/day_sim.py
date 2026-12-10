@@ -18,7 +18,7 @@ if __name__ == '__main__': EV, PLAN = sys.argv[1], sys.argv[2]; OUT = sys.argv[3
 else: EV, PLAN = os.environ['AA_EVENT'], os.environ['AA_PLAN']   # imported by pkg/gen_aa.py (the site's simulation)
 P = json.load(open(PLAN)); B = load(EV, P.get('rotation'))
 BL = json.load(open(os.path.join(HERE, 'buslot.json')))
-EVENT = json.load(open(os.path.join(EV, 'event.json')))     # times and labels for this event
+EVENT = json.load(open(os.path.join(EV, 'sim.json')))       # times and labels for this event's day simulation (event.json is the app's config)
 T_PRELIM_AWARDS, T_FINALS, T_FINALS_AWARDS = EVENT['prelims_awards'], EVENT['finals_start'], EVENT['finals_awards']
 FINALISTS = set() if os.environ.get('AA_NO_FINALISTS') else set(EVENT['finalists'])   # the site's sim never uses our finalist guesses (Jarrett, Nov 2)
 STAY_IF_UNDER = EVENT.get('stay_if_drive_under_min', 60)

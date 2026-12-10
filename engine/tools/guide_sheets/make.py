@@ -9,9 +9,9 @@ import html, json, os, sys
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-S = json.load(open(os.path.join(ROOT, 'site', 'src', 'data', 'site.json')))
-P = json.load(open(os.path.join(ROOT, 'site', 'src', 'data', 'packets.json')))
-NAMES = json.load(open(os.path.join(ROOT, 'internal', 'src', 'data', 'shift_names.json')))['roles'].get('band-guide', [])
+S = json.load(open(os.path.join(ROOT, 'current-event', 'app', 'site.json')))
+P = json.load(open(os.path.join(ROOT, 'current-event', 'app', 'packets.json')))
+NAMES = json.load(open(os.path.join(ROOT, 'current-event', 'app', 'shift_names.json')))['roles'].get('band-guide', [])
 def T(t): m = round(t) + 600; h, mm = divmod(m, 60); return f'{(h - 1) % 12 + 1}:{mm:02d} {"AM" if h < 12 else "PM"}'
 AWARDS = next(x['t'] for x in S['bands'][0]['timeline'] if x['key'] == 'awards')
 BANDS = sorted([b for b in S['bands'] if not b.get('host')], key=lambda b: b['perform'])
@@ -30,7 +30,7 @@ def page(i, b):
     facts = [('Trucks', f'{b["lotLabel"]} (in at {b.get("gateIn") or "-"})'), ('Director check-in', DCI.get(b.get('directorCheckin'), '-')),
              ('Warm-up', f'Warm-up {b["wu"]}, {T(b["wustart"])}'), ('Band guide', guides(b['name']))]
     ft = ''.join(f'<div><b>{e(k)}</b><span>{e(v)}</span></div>' for k, v in facts)
-    img = os.path.join(ROOT, 'site', 'public', pk['mapBand'])
+    img = os.path.join(ROOT, 'current-event', 'public', pk['mapBand'])
     return (f'<section class="pg"><div class="left"><div class="bar"></div><p class="ord">Performs #{i} of {len(BANDS)}</p><h1>{e(b["name"])}</h1>'
             f'<p class="perf">Performs <b>{T(b["perform"])}</b></p><div class="facts">{ft}</div>'
             f'<table>{tr}</table><p class="foot">After prelims awards: the top 10 are announced; the app shows the rest of the day.</p></div>'

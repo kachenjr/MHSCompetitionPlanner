@@ -6,6 +6,7 @@ import { PageHead } from '@site/components/Brand';
 import { VOL, roleById, type Role } from '@site/lib/volunteers';
 import { getSession } from '../lib/auth';
 import { landAfterCheckIn, roleForJob, useVol, volChangeJob, volCheckIn } from '../lib/vol';
+import { EVENT } from '@site/lib/event';
 
 const HIDE = new Set(['parking-manager', 'competition-manager']);
 const byGroup = (g: string, except: string[] = []) => (r: Role) => r.group === g && !except.includes(r.id);
@@ -36,7 +37,7 @@ export default function Hello({ change }: { change?: boolean }) {
     <p><a className="btn" href="#/crew">See the volunteer jobs</a></p></section>);
   if (v && !v.out && !change) {
     const vr = roleById(v.job);
-    return (<section className="hello"><PageHead eyebrow="Saturday, November 7, 2026" title={`Welcome back, ${v.name}!`}>
+    return (<section className="hello"><PageHead eyebrow={EVENT.dateLong} title={`Welcome back, ${v.name}!`}>
       <p>You’re checked in{vr ? <> as <b>{vr.title}</b></> : null}.</p></PageHead>
       <div className="card narrow stack"><button className="btn primary big" onClick={async () => { location.hash = await landAfterCheckIn(v.job); }}>{SCREEN[roleForJob(v.job) as keyof typeof SCREEN]}</button>
         <a className="btn" href={`#/crew/${v.job}`}>My job page</a>
@@ -51,7 +52,7 @@ export default function Hello({ change }: { change?: boolean }) {
   };
   const back = (to: typeof step) => <button className="link" onClick={() => setStep(to)}>‹ Back</button>;
   return (<section className="hello">
-    <PageHead eyebrow="Saturday, November 7, 2026" title={change ? 'Pick a different job' : 'Hi, thanks for volunteering!'} />
+    <PageHead eyebrow={EVENT.dateLong} title={change ? 'Pick a different job' : 'Hi, thanks for volunteering!'} />
     {step === 'name' && <form className="card narrow stack" onSubmit={e => { e.preventDefault(); if (name.trim().length >= 2) setStep('type'); }}>
       <label><b>What’s your first name?</b><input autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="First name" autoComplete="given-name" autoCapitalize="words" maxLength={30} /></label>
       <button className="btn primary big" type="submit" disabled={name.trim().length < 2}>Next</button></form>}

@@ -173,8 +173,9 @@ def score(path):
     return out
 if __name__=='__main__':
     plans=sys.argv[1:] or ['north_a','north_b','south','south_v2']
-    res={p:score(f'out/plan_{p}_expected.json') for p in plans}
-    json.dump(res,open('out/scorecard.json','w'),indent=1)
+    import ev
+    res={p:score(ev.plan_file(p)) for p in plans}
+    json.dump(res,open(f'{ev.OUT}/scorecard.json','w'),indent=1)
     for p,r in res.items():
         c=r['crossover']; t=r['traffic']; k=r['parking']
         print(f"\n=== {r['title']}")

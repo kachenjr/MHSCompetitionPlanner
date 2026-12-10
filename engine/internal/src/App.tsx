@@ -11,7 +11,7 @@ import { Copyright, SiteFooter } from '@site/components/Brand';
 import SignIn from './pages/SignIn';
 import { getVol, workJobHref } from './lib/vol';
 import { nowT } from '@site/lib/clock';
-import { PRACTICE_UNTIL } from './data/setupTasks';
+import { PRACTICE_UNTIL } from './lib/setup';
 const Staff = lazy(() => import('./pages/Staff'));
 const Guide = lazy(() => import('./pages/Guide'));
 const Control = lazy(() => import('./pages/Control'));

@@ -5,7 +5,7 @@ import json, os
 from playwright.sync_api import sync_playwright
 U = 'http://localhost:4179/'
 def chk(c, m): print(('OK   ' if c else 'FAIL ') + m)
-NAMES = json.load(open(os.path.join(os.path.dirname(__file__), '../internal/src/data/shift_names.json')))
+NAMES = json.load(open(os.path.join(os.path.dirname(__file__), '../current-event/app/shift_names.json')))
 # a fake cloud config: if anything in a preview talks to "the server", the request shows up here
 FAKE = {'version': '1', 'data': {'url': 'https://fake-appsync.example.com/graphql', 'aws_region': 'us-east-2', 'default_authorization_type': 'AWS_LAMBDA', 'authorization_types': [], 'model_introspection': {'version': 1, 'models': {}, 'enums': {}, 'nonModels': {}}}}
 with sync_playwright() as p:

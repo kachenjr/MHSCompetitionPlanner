@@ -1,5 +1,35 @@
 # Event app: architecture
 
+## Layout since Dec 10, 2026 (read this first)
+
+The rest of this document was written for the Invitational repo (Oct 24, 2026) and its paths are that repo's. The app works the
+same way here; only where things live changed. One engine builds one event at a time, picked with `npm run event <id>`
+(the link `engine/current-event`, or `EVENT=<id>` on Amplify).
+
+| Then (Invitational / AA repo) | Now |
+|---|---|
+| `site/`, `internal/`, `pkg/`, `tools/`, `tests/` | `engine/site/`, `engine/internal/`, `engine/pkg/`, `engine/tools/`, `engine/tests/` |
+| `site/src/data/*.json` (site, packets, volunteers, sug_open) | `events/<id>/app/*.json`, imported as `@event/app/...` |
+| `internal/src/data/` (setupTasks.ts, crew.json, roster.enc.json, shift_names.json) | `events/<id>/app/` (setup logic: `engine/internal/src/lib/setup.ts`) |
+| `internal/src/data/stamp.json` | `engine/site/stamps/<id>.json` and `engine/internal/stamps/<id>.json` (`scripts/stamp.mjs`) |
+| `site/public/` | `events/<id>/public/` on top of `school/public/` (the aerial, the sponsor logo) |
+| `site/src/lib/event.ts` constants, `edition.ts` domains | `events/<id>/event.json` (read by `site/src/lib/event.ts`) |
+| `POSTS`, `directions()`, `VOL_PARKING`, `EXHIBITIONS` in `site/src/lib/site.ts`; `JOB_POST` in `vol.ts`; `NOTICE` | `events/<id>/app/places.ts`, built from `school/school.ts` (`FIELD_POSTS`, `fieldDirections`, `VOL_PARKING_SPOTS`) |
+| Info page cards (parking, menu, tickets) | `events/<id>/app/content.tsx` (`EventInfo`) |
+| `site/src/lib/finals.ts` rows | `events/<id>/app/finals.ts` |
+| Sponsor in `Brand.tsx` | `school/school.ts` `SPONSOR`, shown when `event.json` `sponsor` is true |
+| Titles, icons, colors in `index.html`, `styles.css` | `event.json` `html`, `brand`, `theme` (`engine/vite-event.ts` fills `{{...}}` in `index.html`) |
+| `pkg/data/*.kml`, `kml*.json`; `pkg/base/` | `school/kml/`, `school/base/` |
+| `pkg/out/plan_<PLAN>_expected.json` | `events/<id>/out/` (`engine/pkg/ev.py` has every path; `PLAN` = `event.json` `pipeline.plan`) |
+| `pkg/volunteer_roles.py`, the plan model (`gen_plans.py`, `gen_aa.py`) | `events/<id>/pipeline/` |
+| `site/tokens/crew-code.txt` | `events/<id>/tokens/crew-code.txt` (not in git) |
+| SSM `/invitational/...`, `/aa-championships/codes` | `event.json` `backend.codesParam` (new events: `/mhs/<id>/codes`) |
+| Storage keys `invitational.*` | `<event.json storage>.*` (AA keeps `invitational`) |
+| `npm run data` (a chain of scripts with `../site`) | `npm run data` = `engine/pkg/data.sh` for the current event |
+| One branch, `main`, deploys | Each event deploys from `live/<id>` (`docs/RELEASING.md`) |
+
+---
+
 How the band-competition event app fits together, as built for the Miamisburg Invitational (Oct 24, 2026). Written from the
 code in `site/`, `internal/` and `pkg/`; the reasons behind most of it are in `DECISIONS.md` next to this file.
 

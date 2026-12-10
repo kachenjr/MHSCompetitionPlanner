@@ -8,7 +8,7 @@ import { Dot } from '@site/components/SiteMap';
 import { BaySheet, EmptyBaySheet, LanePanel, TruckSheet, whereNow } from './Staff';
 import { STOPS, labelOf, laneNow, stopLabel, useLive } from '../lib/live';
 import { Signups } from '../components/Signups';
-import { TEARDOWN_FROM, progress, taskState, tasksFor, type Phase } from '../data/setupTasks';
+import { TEARDOWN_FROM, progress, taskState, tasksFor, type Phase } from '../lib/setup';
 import { isRehearsal, useNow } from '@site/lib/clock';
 import { ROLE_LABEL } from '../lib/auth';
 import { VOL, roleById } from '@site/lib/volunteers';
@@ -17,6 +17,7 @@ import { VolSign, volLink } from '../components/VolSign';
 import { toast } from '../lib/notify';
 import { BANDS, LANES, POSTS, arrivalOf, fmtShort, fmtT, geoToLocal, type Band, type Pt } from '@site/lib/site';
 import type { Activity } from '../lib/backend';
+import { EVENT } from '@site/lib/event';
 
 export default function Control() {
   const { live: L, add, positions } = useLive(); const now = useNow(5000); const me = useVol();
@@ -154,7 +155,7 @@ function StartFresh() {
     } catch (e) { toast('Not saved', String((e as Error).message), 'alert'); }
   };
   return (<div className="card"><h3>Start fresh</h3>
-    <p className="muted">Clears every check-in, bay, truck, lane, post, guide band and volunteer check-in from all screens (after testing, and Saturday morning before the gates open). Nothing is deleted: undo the “Started fresh” line below to bring it back. Type the passphrase to turn the button on.</p>
+    <p className="muted">Clears every check-in, bay, truck, lane, post, guide band and volunteer check-in from all screens (after testing, and {EVENT.weekday} morning before the gates open). Nothing is deleted: undo the “Started fresh” line below to bring it back. Type the passphrase to turn the button on.</p>
     <p className="row"><input value={p} onChange={e => setP(e.target.value)} placeholder="passphrase" autoCapitalize="characters" autoComplete="off" aria-label="Start fresh passphrase" />
       <button className="btn warn" disabled={!ok} onClick={go}>Start fresh</button></p></div>);
 }
@@ -163,8 +164,8 @@ function Cards() {
   const [w, setW] = useState(''); const word = w.replace(/[^A-Za-z0-9]/g, '').toUpperCase(); const link = volLink(w);
   return (<div className="card cards"><h3>Volunteer sign</h3>
     <p className="muted noprint">Every volunteer uses one day code; their job decides which screen they get, and they can change jobs without a new code.
-      A day code only works during its window (Control works any time): a test word now, the event word from Friday setup through event night. Change the words, or their times, in AWS Systems Manager → Parameter Store →
-      <code> /aa-championships/codes</code> (takes effect within ~10 minutes; phones on an old word are signed out). Type the day code to make the sign for the volunteer check-in table, then print.</p>
+      A day code only works during its window (Control works any time): a test word now, the event word from setup through event night. Change the words, or their times, in AWS Systems Manager → Parameter Store →
+      <code> {EVENT.backend.codesParam}</code> (takes effect within ~10 minutes; phones on an old word are signed out). Type the day code to make the sign for the volunteer check-in table, then print.</p>
     <p className="noprint"><input value={w} onChange={e => setW(e.target.value)} placeholder="day code" autoCapitalize="characters" aria-label="Day code" />
       {word.length >= 3 && <> <code>{link}</code> <button className="link" onClick={() => navigator.clipboard?.writeText(link).then(() => toast('Link copied'))}>copy</button> <button className="btn" onClick={() => print()}>Print sign</button></>}</p>
     {word.length >= 3 && <VolSign word={w} />}

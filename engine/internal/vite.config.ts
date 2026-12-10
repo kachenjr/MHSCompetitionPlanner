@@ -1,15 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { fileURLToPath } from 'node:url';
-// Internal site. Shares code, data and public files with the public site in ../site:
-//   @site/...  -> ../site/src/...      public/ -> ../site/public (sim, packets, maps, brand)
+import { eventBuild } from '../vite-event';
+// Internal site. Shares code with the public site (@site -> ../site/src) and the event's files and public dir (see ../vite-event.ts).
 // node_modules here is a link to ../site/node_modules (npm run link, done automatically by dev/build).
-const site = fileURLToPath(new URL('../site', import.meta.url));
+const ev = eventBuild('internal');
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), ...ev.plugins],
   base: './',
-  publicDir: site + '/public',
-  resolve: { alias: { '@site': site + '/src' }, dedupe: ['react', 'react-dom', 'aws-amplify'] },
-  server: { fs: { allow: ['..'] } },
+  publicDir: ev.publicDir,
+  resolve: { alias: ev.alias, dedupe: ['react', 'react-dom', 'aws-amplify'] },
+  server: { fs: { allow: ev.fsAllow } },
   build: { chunkSizeWarningLimit: 1500 },
 });

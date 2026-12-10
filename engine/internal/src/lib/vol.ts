@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { getSession, setRole, setSession, type Role } from './auth';
 import { roleById } from '@site/lib/volunteers';
 import { getBackend, type Kind } from './backend';
+import { key } from '@site/lib/event';
 
-const KEY = 'invitational.vol';
+const KEY = key('vol');
 export interface VolRec { name: string; job: string; at: string; out?: string }
 export function getVol(): VolRec | null { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } }
 function setVol(v: VolRec | null) {
@@ -32,10 +33,9 @@ export const crewWord = () => { const s = getSession(); return s?.token.startsWi
 /** Which screens a job gets: parking jobs and the director check-in tables use the parking app, band guides the guide screen. */
 export const roleForJob = (job: string): Role => job.startsWith('director-checkin') || roleById(job)?.group === 'parking' ? 'staff' : job === 'band-guide' ? 'guide' : 'crew';
 
-/** Parking posts for the jobs that have one (the parking app opens at that post) */
-export const JOB_POST: Record<string, string> = { 'gate-a': 'Gate A', 'gate-a-truck': 'Gate A', 'gate-b1': 'Gate B', 'gate-b2': 'Spectator lot', crossing: 'Student crossing',
-  'gate-c': 'Gate C', 'gate-c-truck': 'Gate C', 'gate-d': 'Gate D', 'gate-d2': 'Gate D', 'gate-e': 'Gate E', 'parking-lead': 'Truck lots', shuttle: 'Shuttle',
-  'director-checkin-ab': 'Check-in A/B', 'director-checkin-c': 'Check-in C' };
+/** Parking posts for the jobs that have one (the parking app opens at that post): the event's places.ts */
+export { JOB_POST } from '@event/app/places';
+import { JOB_POST } from '@event/app/places';
 /** the parking app's post for a job; plain "Parking crew" (post not known yet) can pick Roaming in the app */
 export const postForJob = (job: string) => JOB_POST[job] ?? (job === 'parking' ? 'Roaming' : undefined);
 /** After check-in: parking and director check-in phones go to the parking app (post set), guides to the guide screen, everyone else to the job page */

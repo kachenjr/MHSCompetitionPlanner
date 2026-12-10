@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { PREVIEW_WORD, getSession, leavePreview, previewOpen, signInWithCode, setSession, type Session } from '../lib/auth';
+import { ASK_FOR } from '@event/app/places';
 
 export default function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
   const preview = previewOpen(); const [t, setT] = useState(preview ? PREVIEW_WORD : '');   // before Friday 5:00 PM: the preview word, filled in
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const go = async (e: React.FormEvent) => {
     e.preventDefault(); if (busy) return; setBusy(true); setErr('');
-    try { const s = await signInWithCode(t); if (!s) setErr('That code isn’t working. Volunteer codes only work at set times (the event code from Friday setup through event night); check the sign, or ask Jarrett.'); else { if (getSession()?.preview && !s.preview) leavePreview(); setSession(s); onSignedIn(s); } }
+    try { const s = await signInWithCode(t); if (!s) setErr('That code isn’t working. Volunteer codes only work at set times (the event code from setup through event night); check the sign, or ask ' + ASK_FOR + '.'); else { if (getSession()?.preview && !s.preview) leavePreview(); setSession(s); onSignedIn(s); } }
     catch { setErr('Can’t reach the server. Check your signal and try again.'); }
     setBusy(false);
   };

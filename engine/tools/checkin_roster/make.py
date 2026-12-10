@@ -12,8 +12,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 SRC, OUT = sys.argv[1], os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else '.')
 src = open(os.path.join(ROOT, 'pkg', 'sug_status.py')).read()
 MAP = eval(src[src.index('MAP = {') + 6: src.index('\nif SHEET:', src.index('MAP = {'))])   # the SUG title -> job ids map, kept in one place
-V = {r['id']: r for r in json.load(open(os.path.join(ROOT, 'site', 'src', 'data', 'volunteers.json')))['roles']}
-BANDS = [b['name'] for b in json.load(open(os.path.join(ROOT, 'site', 'src', 'data', 'site.json')))['bands']]
+V = {r['id']: r for r in json.load(open(os.path.join(ROOT, 'current-event', 'app', 'volunteers.json')))['roles']}
+BANDS = [b['name'] for b in json.load(open(os.path.join(ROOT, 'current-event', 'app', 'site.json')))['bands']]
 # the check-in screen's job kinds (internal/src/pages/Hello.tsx TYPES), in its order
 KINDS = [('parking', 'Parking & traffic', lambda r: r['group'] == 'parking'), ('guides', 'Band guides', lambda r: r['id'] == 'band-guide'),
          ('checkin', 'Check-in tables', lambda r: r['id'] in ('director-checkin-ab', 'director-checkin-c', 'volunteer-checkin')),

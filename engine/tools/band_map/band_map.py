@@ -8,12 +8,12 @@ import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..')); os.environ.setdefault('REPO', ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'logistics_map')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'peak_parking'))
 from maplib import Map, SITE, LANE, G, mid
-K9 = json.load(open(os.path.join(ROOT, 'pkg', 'data', 'kml_n10.json')))
+K9 = json.load(open(os.path.join(ROOT, '..', 'school', 'kml', 'kml_n10.json')))
 from lanes import lot_a, lot_b, lot_c, behind_school
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 OUT = sys.argv[1] if len(sys.argv) > 1 else '.'
-SIM = json.load(open(os.path.join(ROOT, 'pkg', 'out', 'plan_north_flip_b_expected.json')))
+SIM = json.load(open(os.path.join(ROOT, '..', 'events', '2026-10-24-invitational', 'out', 'plan_north_flip_b_expected.json')))
 LEG = {e['name']: e['legs'] for e in SIM['entities'] if e['kind'] == 'band'}
 
 # ---- steps (one colour each)

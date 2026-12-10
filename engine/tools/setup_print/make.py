@@ -1,12 +1,12 @@
-"""Printed setup checklist (Jarrett, Nov 6): the app's setup list (internal/src/data/setupTasks.ts) on paper, for the crew who like a
-hard copy. Color (the default). From the repo root:
-    cd internal && npx esbuild ../tools/setup_print/tasks.ts --bundle --platform=node --alias:@site=../site/src --log-level=error | node > ../tools/setup_print/tasks.json
+"""Printed setup checklist (Jarrett, Nov 6): the current event's setup list (events/<id>/app/setupTasks.ts) on paper, for the crew who
+like a hard copy. Color (the default). From engine/:
+    cd internal && npx esbuild ../tools/setup_print/tasks.ts --bundle --platform=node --alias:@site=../site/src --alias:@internal=./src --alias:@event=../current-event --alias:@school=../../school --log-level=error | node > ../tools/setup_print/tasks.json
     python3 tools/setup_print/make.py <out_dir>      -> <out_dir>/setup_checklist.pdf
 © 2026 Short Guy Studios."""
 import base64, json, os, sys, html
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else HERE
-D = json.load(open(os.path.join(HERE, 'tasks.json'))); SIGNS = os.path.join(HERE, '..', '..', 'site', 'public') + '/'
+D = json.load(open(os.path.join(HERE, 'tasks.json'))); SIGNS = os.path.join(HERE, '..', '..', 'current-event', 'public') + '/'
 def T(t):
     fri = t < -600; m = round(t) + 600 + (1440 if fri else 0); h, mm = divmod(m, 60)
     return ('Fri ' if fri else '') + f'{(h - 1) % 12 + 1}:{mm:02d} {"AM" if h < 12 else "PM"}'

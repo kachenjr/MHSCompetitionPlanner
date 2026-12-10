@@ -1,7 +1,7 @@
 // "Got the time? Sign up!" (Jarrett, Nov 6): one SignUpGenius link per job, on the volunteer page and on every crew job page. Our job names
 // don't match SignUpGenius's item names, so the link says which item to look for, and scrolls there with a text fragment when it can.
 // Open spots come from pkg/sug_status.py (counts only); every parking post signs up under the Parking items. © 2026 Short Guy Studios.
-import sugRaw from '../data/sug_open.json';
+import sugRaw from '@event/app/sug_open.json';
 import { EVENT } from '../lib/event';
 import type { Role } from '../lib/volunteers';
 

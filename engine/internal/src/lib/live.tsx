@@ -4,7 +4,7 @@ import { personLabel, type Session } from './auth';
 import { roleById } from '@site/lib/volunteers';
 import { getBackend, type Activity, type ActivityIn, type Backend, type Position } from './backend';
 import { alertUser } from './notify';
-import { taskById } from '../data/setupTasks';
+import { taskById } from './setup';
 import { BANDS, LANES, SITE, fmtShort, type Lane, type LaneStatus, type Pt } from '@site/lib/site';
 
 export interface BayState { status: 'left' | 'issue'; note?: string; actualBand?: string; by: string; et: number }

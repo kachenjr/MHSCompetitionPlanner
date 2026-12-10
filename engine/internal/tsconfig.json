@@ -3,7 +3,7 @@
     "target": "ES2022", "lib": ["ES2022", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "bundler",
     "jsx": "react-jsx", "strict": true, "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true, "isolatedModules": true,
     "noUnusedLocals": false, "noUnusedParameters": false, "useDefineForClassFields": true,
-    "baseUrl": ".", "paths": { "@site/*": ["../site/src/*"] }
+    "baseUrl": ".", "paths": { "@site/*": ["../site/src/*"], "@internal/*": ["./src/*"], "@event/*": ["../current-event/*"], "@school/*": ["../../school/*"] }
   },
   "include": ["src"]
 }

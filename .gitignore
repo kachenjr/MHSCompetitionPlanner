@@ -17,7 +17,7 @@ engine/site/.npm/
 engine/internal/node_modules
 engine/internal/dist/
 engine/internal/.npm/
-engine/site/public/amplify_outputs.json
+events/*/public/amplify_outputs.json
 amplify_outputs.json
 engine/tests/shots/
 
@@ -34,3 +34,4 @@ events/*/printouts/private/
 Claude outputs/
 notes/
 /*.tgz
+/node_modules

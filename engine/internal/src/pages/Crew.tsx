@@ -13,8 +13,9 @@ import { crewWord } from '../lib/vol';
 import { VolBar } from '../components/VolBar';
 import { VolSign } from '../components/VolSign';
 import { SignUpLink } from '@site/components/SignUp';
-import { DAYS, TASK_KINDS, dayOf, tasksFor } from '../data/setupTasks';
-import shiftNames from '../data/shift_names.json';
+import { DAYS, NIGHT_BEFORE_STEPS, SETUP_PREVIEW, TASK_KINDS, dayOf, tasksFor } from '../lib/setup';
+import { ASK_FOR } from '@event/app/places';
+import shiftNames from '@event/app/shift_names.json';
 
 // Who signed up for each shift (Jarrett, Nov 4): first names only, from the SignUpGenius export (pkg/sug_status.py). Anyone with the
 // link can read them. [start, end, band (guides), first names, spots still open]
@@ -57,9 +58,9 @@ function Landing({ crew }: { crew?: Role }) {
 function NowNext({ r, now }: { r: Role; now: number }) {
   const ev = r.events; if (!ev.length) return null;
   // before show day: no countdowns, just the first few things
-  if (now < -180) return (<div className="card nownext"><h2>First up on Saturday</h2>
+  if (now < -180) return (<div className="card nownext"><h2>First up on {EVENT.weekday}</h2>
     <ul className="evlist">{ev.slice(0, 4).map(([t, s], i) => <li key={i}><b>{fmtT(t)}</b><span>{s}</span></li>)}</ul>
-    <p className="muted">On Saturday this card shows what’s happening at your post right now and next.</p></div>);
+    <p className="muted">On {EVENT.weekday} this card shows what’s happening at your post right now and next.</p></div>);
   const cur = ev.filter(([t]) => t <= now && t > now - 4); const next = ev.filter(([t]) => t > now).slice(0, 4);
   const onShift = r.shifts.some(([a, b]) => now >= a && now <= b);
   return (<div className="card nownext"><h2>Right now <small className="stopt">{fmtT(now)}{isRehearsal() ? ' (rehearsal clock)' : ''}</small></h2>
@@ -113,27 +114,27 @@ function nextStop(r: Role): string {
 }
 function FirstThing({ r }: { r: Role }) {
   if (r.id === 'parking-manager' || r.id === 'competition-manager') return null;
-  const park = <li><b>Park at {VOL_PARKING.name}</b>, {VOL_PARKING.across} (<a href={VOL_PARKING.maps} target="_blank" rel="noopener">map</a>), not in the school lots. Walk in at Gate C and around the east side of the school (about {VOL_PARKING.minutes} minutes), or ask the Gate C attendant for a ride.</li>;
-  // setup crew (Jarrett, Nov 4): Friday night is its own section (park anywhere at the high school during band practice), then Saturday morning
+  const park = <li><b>Park at {VOL_PARKING.name}</b>, {VOL_PARKING.across} (<a href={VOL_PARKING.maps} target="_blank" rel="noopener">map</a>), not in the school lots. {VOL_PARKING.walkText}</li>;
+  // setup crew (Jarrett, Nov 4): the night before is its own section when the event has one (events/<id>/app/setupTasks.ts), then the morning
+  const night = DAYS.find(d => d.id === 'fri');
   if (r.id === 'setup-crew') return (<div className="card firstthing"><h2>When you get here</h2>
-    <h3 className="kindhead">Friday night, 6:00 to 9:00 PM</h3>
-    <ol><li><b>Park anywhere at the high school.</b> The band is at practice, so any open spot is fine.</li>
-      <li>Open the setup checklist and pick a task that isn’t taken. Each task says where to get it and where it goes.</li></ol>
-    <h3 className="kindhead">Saturday morning</h3>
+    {night && <><h3 className="kindhead">{night.title}</h3>
+    <ol>{NIGHT_BEFORE_STEPS.map((x, i) => <li key={i}>{x}</li>)}</ol></>}
+    <h3 className="kindhead">{EVENT.weekday} morning</h3>
     <ol>{park}
       <li><b>Report to volunteer check-in</b> (outside the band room) and scan the QR code there to check in. Grab a coffee and a donut, and the gear you need for your job.</li>
       <li>{nextStop(r)}</li></ol>
-    <p className="muted">Not sure what to do next? Ask for Jarrett or Jason.</p>
+    <p className="muted">Not sure what to do next? Ask for {ASK_FOR}.</p>
   </div>);
   return (<div className="card firstthing"><h2>When you get here</h2>
     {r.id === 'volunteer-checkin'
-      ? <ol><li><b>Park at {VOL_PARKING.name}</b>, {VOL_PARKING.across} (<a href={VOL_PARKING.maps} target="_blank" rel="noopener">map</a>), not in the school lots. Walk in at Gate C and around the east side of the school (about {VOL_PARKING.minutes} minutes), or ask the Gate C attendant for a ride.</li>
+      ? <ol><li><b>Park at {VOL_PARKING.name}</b>, {VOL_PARKING.across} (<a href={VOL_PARKING.maps} target="_blank" rel="noopener">map</a>), not in the school lots. {VOL_PARKING.walkText}</li>
           <li>You are volunteer check-in (outside the band room): every volunteer starts with you. Set out the QR sign; coffee and donuts are there too.</li>
           <li>Point each person at the QR sign (scan, first name, pick their job; no phone? write their name and job down), hand out the gear for their job, then send parking to the parking lead, concessions to the concession managers, and everyone else to their job area.</li></ol>
-      : <ol><li><b>Park at {VOL_PARKING.name}</b>, {VOL_PARKING.across} (<a href={VOL_PARKING.maps} target="_blank" rel="noopener">map</a>), not in the school lots. Walk in at Gate C and around the east side of the school (about {VOL_PARKING.minutes} minutes), or ask the Gate C attendant for a ride.</li>
+      : <ol><li><b>Park at {VOL_PARKING.name}</b>, {VOL_PARKING.across} (<a href={VOL_PARKING.maps} target="_blank" rel="noopener">map</a>), not in the school lots. {VOL_PARKING.walkText}</li>
           <li><b>Report to volunteer check-in</b> (outside the band room) and scan the QR code there to check in. Grab a coffee and a donut, and the gear you need for your job.</li>
           <li>{nextStop(r)}</li></ol>}
-    <p className="muted">Not sure what to do next? Ask for Jarrett or Jason.</p>
+    <p className="muted">Not sure what to do next? Ask for {ASK_FOR}.</p>
   </div>);
 }
 
@@ -148,7 +149,7 @@ function RolePage({ r }: { r: Role }) {
     {r.id === 'volunteer-checkin' && crewWord() && <details className="card"><summary><b>Show the volunteer check-in QR code</b> (for the table)</summary><VolSign word={crewWord()!} />
       <p className="noprint"><button className="btn" onClick={() => print()}>Print it</button></p></details>}
     {r.id === 'setup-crew' && <div className="card"><p><a className="btn primary big" href="#/setup">Open the setup checklist</a></p>
-      <p className="muted">Saturday morning you check in at volunteer check-in first; the checklist is where you claim a task and mark it done. After awards, the same list runs in reverse: <a href="#/setup/teardown">teardown checklist</a>.</p></div>}
+      <p className="muted">{EVENT.weekday} morning you check in at volunteer check-in first; the checklist is where you claim a task and mark it done. After awards, the same list runs in reverse: <a href="#/setup/teardown">teardown checklist</a>.</p></div>}
     <FirstThing r={r} />
     {r.id === 'setup-crew' && <SetupPreview />}
     <NowNext r={r} now={now} />
@@ -186,7 +187,7 @@ export default function Crew({ id }: { id?: string }) {
 /** Read-only preview of the setup / teardown list for the Setup crew job page (no sign-in needed to read it). */
 function SetupPreview() {
   return (<div className="card setuppreview"><h2>What needs to be done</h2>
-    <p className="muted">The whole list, so you can see it ahead of time. Most of it goes out <b>Friday 6:00 to 9:00 PM</b>, during band practice (rainy or windy: stage the tables folded where they go instead of setting them up); the rest Saturday morning. On the day, pick one in the checklist and tap “I’m on it” so nobody doubles up. Tables: 15 in the Athletics Hallway by the west-side restroom door (call Jarrett if they aren’t outside; grab a Gator or a pickup). Sign frames, cones and yard markers: the visitor admissions booth. Sign inserts: the band room, on top of the first cage (if they aren’t already out in front of the band room).</p>
+    <p className="muted">{SETUP_PREVIEW}</p>
     {DAYS.map(d => <div key={d.id}><h3>{d.title}</h3>{TASK_KINDS.map(g => { const ts = tasksFor('setup').filter(t => dayOf(t) === d.id && t.kind === g.id); return ts.length ? <div key={g.id}><h4 className="taskh">{g.title}</h4><ol className="previewlist">{ts.map(t =>
       <li key={t.id}><b>{t.title}</b>{t.by != null && <span className="chip shift">by {fmtT(t.by)}</span>}<br /><small>{t.qty} · {t.where}</small></li>)}</ol></div> : null; })}</div>)}
     <details><summary><b>Teardown: where everything goes back</b></summary><ul className="previewlist">{tasksFor('teardown').map(t => <li key={t.id}><b>{t.title}</b><br /><small>{t.back}</small></li>)}</ul></details>

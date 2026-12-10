@@ -3,9 +3,10 @@
 // it sticks for the browser tab until ?clock=off.
 import { useEffect, useState } from 'react';
 import { SITE } from './site';
+import { key } from './event';
 
 type Rehearsal = { startT: number; realStart: number; speed: number };
-const KEY = 'invitational.clock';
+const KEY = key('clock');
 
 function parseClock(s: string): number | null {
   const m = s.trim().toLowerCase().match(/^(fri\s*)?(\d{1,2}):(\d{2})\s*(am|pm)?$/);   // 'fri 5:30pm': the night before (AA setup)

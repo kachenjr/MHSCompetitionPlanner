@@ -10,14 +10,14 @@ import base64, io, json, os, subprocess, sys
 import segno
 from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); OUT = sys.argv[1]; U = 'http://localhost:4179/'
-VOL = json.load(open(os.path.join(ROOT, 'site/src/data/volunteers.json'))); R = {r['id']: r for r in VOL['roles']}
-SUG = json.load(open(os.path.join(ROOT, 'site/src/data/sug_open.json')))
+VOL = json.load(open(os.path.join(ROOT, 'current-event/app/volunteers.json'))); R = {r['id']: r for r in VOL['roles']}
+SUG = json.load(open(os.path.join(ROOT, 'current-event/app/sug_open.json')))
 PRELIMS_AWARDS = 390   # 4:30 PM (site/src/lib/event.ts)
 PREVIEW_URL = 'https://aa-internal.miamisburgboosters.org/?t=PREVIEW'
-BANDS = [b['name'] for b in json.load(open(os.path.join(ROOT, 'site/src/data/site.json')))['bands']]
+BANDS = [b['name'] for b in json.load(open(os.path.join(ROOT, 'current-event/app/site.json')))['bands']]
 SCHOOL = lambda s: s.startswith(tuple(BANDS))   # a line about one school's trucks or buses (after prelims awards those would hint at finalists)
 NOTE = lambda s: not SCHOOL(s) or s.startswith('If Hart County')   # the day's other notes: our band's buses, basketball, finals spectators
-import importlib.util as _u; _spec = _u.spec_from_file_location('vr', os.path.join(ROOT, 'pkg/volunteer_roles.py')); _vr = _u.module_from_spec(_spec); _spec.loader.exec_module(_vr)
+import importlib.util as _u; _spec = _u.spec_from_file_location('vr', os.path.join(ROOT, 'current-event/pipeline/volunteer_roles.py')); _vr = _u.module_from_spec(_spec); _spec.loader.exec_module(_vr)
 BASKETBALL = _vr.BASKETBALL   # on every gate job: printed once per page instead of in each job's list
 def T(t):
     m = round(t) + 600; h, mm = divmod(m, 60); return f'{(h - 1) % 12 + 1}:{mm:02d} {"AM" if h < 12 else "PM"}'

@@ -1,5 +1,10 @@
 # Browser tests
 
+> **Since Dec 10, 2026:** `engine/tests/run_all.sh [tests...]` runs against `EVENT` if set, otherwise the AA reference event,
+> and puts the previous current event back when it's done. `eventsmoke` (first in the list) checks that every page of any event
+> loads, shows that event's name and no other event's words, and uses that event's storage prefix:
+> `EVENT=2027-01-23-mepa-preview engine/tests/run_all.sh eventsmoke`. The other tests are written around AA's data.
+
 Playwright scripts that drive the built sites the way volunteers, parking staff, band guides and Control used them on Oct 24, 2026. They run against local previews in **rehearsal mode** (no AWS backend; state lives in the browser), so they are safe to run any time.
 
 ```

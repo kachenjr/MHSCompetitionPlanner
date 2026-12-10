@@ -2,27 +2,26 @@
 // reverse for teardown after finals awards. AA: setup is Friday 6:00-9:00 PM, during band practice (the stadium is free Friday, unlike the Invitational; Jarrett, Nov 3);
 // water, volunteer check-in gear, donuts, printouts and wristbands go out Saturday morning. Times are minutes after 10:00 AM on the event
 // day (Saturday 8:00 AM = -120, Friday 6:00 PM = -960). `at` = map dot in site feet. © 2026 Short Guy Studios.
-// Edit this file to add, drop or move a task; the page, the Control card and the activity feed all read it.
+// Edit this file to add, drop or move a task; the engine (engine/internal/src/lib/setup.ts) has the checklist logic.
+import type { Day, SetupTask, TaskKind } from '@internal/lib/setup';
 import type { Pt } from '@site/lib/site';
-import type { Live } from '../lib/live';
 
-export type TaskKind = 'table' | 'sign' | 'cone' | 'other';
-export interface SetupTask {
-  id: string; kind: TaskKind; title: string; qty: string; from: string; where: string; by?: number; note?: string; at?: Pt;
-  back: string;   // teardown: where it goes back to
-  photo?: string;   // a sign's photo ('signs/<name>.jpg' in site/public/, which the crew app shares); without one the page draws the sign
-  only?: Phase;     // a task for just one list (Nov 6: the barricades come down at teardown only)
-}
 /** Friday-night setup starts (6:00 PM) and is due by FRI (9:00 PM); Saturday-morning tasks have their own times */
 export const FRI_START = -960, FRI = -780;
 /** Before this (Friday 5:00 PM) the checklist is a practice run (Jarrett, Nov 4): everything works, but taps stay on the phone and
  *  never reach the shared list, so people can see how it works ahead of time. */
 export const PRACTICE_UNTIL = FRI_START - 60;
-/** a task's day: Friday night or Saturday morning */
-export const dayOf = (t: SetupTask) => (t.by ?? 0) < -600 ? 'fri' : 'sat';
-export const DAYS: { id: 'fri' | 'sat'; title: string; sub: string }[] = [
+export const DAYS: Day[] = [
   { id: 'fri', title: 'Friday night, 6:00 to 9:00 PM', sub: 'During band practice. Signs, cones, barricades and tables. Rainy or windy? Don’t put the tables or canopy up: stage them, folded, where they go.' },
   { id: 'sat', title: 'Saturday morning', sub: 'What stays inside overnight: volunteer check-in gear, donuts, printouts, wristbands, water. Plus any tables staged Friday.' }];
+
+/** heading of the setup page and of the teardown page */
+export const SETUP_WHEN = 'Friday 6:00 to 9:00 PM, then Saturday morning', TEARDOWN_WHEN = 'After finals awards';
+/** the setup crew's "When you get here", the night before */
+export const NIGHT_BEFORE_STEPS = ['Park anywhere at the high school. The band is at practice, so any open spot is fine.',
+  'Open the setup checklist and pick a task that isn’t taken. Each task says where to get it and where it goes.'];
+/** the setup crew job page's read-only list: what goes out when, and where things live */
+export const SETUP_PREVIEW = 'The whole list, so you can see it ahead of time. Most of it goes out Friday 6:00 to 9:00 PM, during band practice (rainy or windy: stage the tables folded where they go instead of setting them up); the rest Saturday morning. On the day, pick one in the checklist and tap “I’m on it” so nobody doubles up. Tables: 15 in the Athletics Hallway by the west-side restroom door (call Jarrett if they aren’t outside; grab a Gator or a pickup). Sign frames, cones and yard markers: the visitor admissions booth. Sign inserts: the band room, on top of the first cage (if they aren’t already out in front of the band room).';
 
 const TABLES = 'Athletics Hallway, west side of the school, just south of the restroom door (15 tables). Tables already up at the concession stand go first for spots near the stands.';
 const TABLE_NOTE = 'If the tables aren’t set outside the door, call Jarrett to let you in. Grab a Gator or someone with a pickup to move them. Rainy or windy Friday: don’t set it up; stage it (folded) where it goes, and it goes up Saturday morning.';
@@ -121,12 +120,4 @@ export const TASKS: SetupTask[] = [
     where: 'Gates A, B, C, D and E', note: 'Grab a Gator or someone with a pickup: there are several gates and they’re spread out. The Band Alley barricade stays for the school.',
     back: 'The first cage under the home stands, right by the popcorn vendor', at: [505, -402] },
 ];
-/** the tasks on one list: everything, except a task meant only for the other one */
-export const tasksFor = (phase: Phase) => TASKS.filter(t => !t.only || t.only === phase);
-export const taskById = (id: string) => TASKS.find(t => t.id === id);
-export type Phase = 'setup' | 'teardown';
 export const TEARDOWN_FROM = 705;   // 9:45 PM, finals awards (AA): teardown list opens by default after this
-export const taskState = (L: Live, phase: Phase, id: string) => L.tasks[`${phase}:${id}`];
-export function progress(L: Live, phase: Phase) {
-  const ts = tasksFor(phase); const st = ts.map(t => taskState(L, phase, t.id)); return { done: st.filter(x => x?.state === 'done').length, on: st.filter(x => x?.state === 'on').length, total: ts.length };
-}

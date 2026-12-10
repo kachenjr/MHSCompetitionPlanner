@@ -1,5 +1,9 @@
 # Miamisburg Invitational — event website (AWS Amplify)
 
+> **Engine since Dec 10, 2026.** This README was written for the Oct 24 Invitational; the app works the same way, but
+> data comes from the current event (`events/<id>/`, picked with `npm run event <id>`). Path map: `docs/ARCHITECTURE.md`.
+> Deploys: `docs/RELEASING.md`.
+
 One site, four kinds of visitor:
 
 | Who | How they get in | What they see |

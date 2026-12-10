@@ -40,11 +40,14 @@ function RoleCard({ r, jobHref }: { r: Role; jobHref?: JobHref }) {
   </div>);
 }
 
+/** first name of the contact whose label starts with this (volunteer_roles.py CONTACTS) */
+const ASK = (label: string) => VOL.contacts.find(([k]) => k.startsWith(label))?.[1].split(',')[0];
+
 export default function Volunteer({ jobHref, top }: { jobHref?: JobHref; top?: ReactNode } = {}) {
   const posts = VOL.roles.filter(r => r.group === 'parking' && r.recruit && r.id !== 'parking');
   return (<section className="volunteer">
     <PageHead eyebrow={EVENT.date} title={`Volunteer at the ${EVENT.short}`}>
-      <p>{EVENT.bands}, and a full house in the stands. It takes a lot of hands, and every job below is thought out ahead of time:
+      <p>{EVENT.bands && `${EVENT.bands}, and a full house in the stands. `}It takes a lot of hands, and every job below is thought out ahead of time:
         on the day you get a page for your job that shows where to be and what is happening right now.{SIGNUP ? ' Pick a job, then tap Sign up.' : ''}</p>
       {SIGNUP ? <><p><a className="btn primary big signupbig" href={SIGNUP} target="_blank" rel="noopener">Click here to sign up</a></p>
         <p className="muted">Opens our SignUpGenius page with every job and open shift. Open spots below are as of {SUG.asOf}; the sign-up page is always current.</p></>
@@ -68,6 +71,6 @@ export default function Volunteer({ jobHref, top }: { jobHref?: JobHref; top?: R
       </div>); })}
     {SIGNUP && <div className="card cta"><h2>Ready to help?</h2><p>Pick any open shift; we’ll handle the rest on the day.</p>
       <a className="btn primary big signupbig" href={SIGNUP} target="_blank" rel="noopener">Click here to sign up</a></div>}
-    <p className="muted center">Questions? Parking: {VOL.contacts[0][1].split(',')[0]}. Everything else: {VOL.contacts[2][1].split(',')[0]}.</p>
+    {(ASK('Parking') || ASK('Everything')) && <p className="muted center">Questions? {ASK('Parking') && <>Parking: {ASK('Parking')}. </>}{ASK('Everything') && <>Everything else: {ASK('Everything')}.</>}</p>}
   </section>);
 }

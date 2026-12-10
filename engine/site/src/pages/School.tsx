@@ -1,6 +1,6 @@
 import { AfterAwardsMap, BusMap, DrumMajorMap, ExitMap, FieldMap, GoodToKnowMap, StandsMap, TruckMap, WarmupMap } from '../components/BandViews';
 import { arrivalOf, bandBySlug, fmtT, step } from '../lib/site';
-import PACKETS from '../data/packets.json';
+import PACKETS from '@event/app/packets.json';
 import { PageHead, Sponsor } from '../components/Brand';
 import { EVENT } from '../lib/event';
 
@@ -71,9 +71,9 @@ export default function School({ slugName }: { slugName: string }) {
       <p>Watch the day’s simulation starting just before {host ? 'check-in' : 'your trucks and buses arrive'} ({fmtT(arr - 3)}).</p>
       <a className="btn primary" href={sim} target="_blank" rel="noopener">Open the simulation ↗</a>
     </div>
-    {!host && <div className="card cta madefinals">
+    {!host && EVENT.finals && <div className="card cta madefinals">
       <h2>Made finals?</h2>
-      <p>The top ten are announced at prelims awards ({fmtT(EVENT.prelimsAwards)}). Be sure to draw your finals number at director check-in: it sets your finals order.</p>
+      <p>The top ten are announced at prelims awards ({fmtT(EVENT.prelimsAwards ?? 0)}). Be sure to draw your finals number at director check-in: it sets your finals order.</p>
       <a className="btn primary big" href="#/finals">Made finals? Start here →</a>
     </div>}
   </section>);

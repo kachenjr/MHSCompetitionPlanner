@@ -158,3 +158,17 @@ behavior is in the code but the log does not record when or why.
 | `AGENTS.md` at the repo root holds the standing rules and commands for any coding agent; `requirements.txt` lists the Python packages. | Development moves to Duet; the rules lived only in chat and Claude project notes before. | Dec 10 |
 | `/*.tgz` is ignored at the repo root; the stray `.aa_b6.tgz` bundle is out of git. | Device-sync bundles were never part of the project. | Dec 10 |
 | Docs and tests name no code words (live or retired). | Words live only in Parameter Store; a word in git counts as public. | Dec 10 |
+
+## Repo shape (Dec 10, 2026)
+
+| Decision | Why | Date |
+|---|---|---|
+| A new repo, MHSCompetitions: one engine (`engine/`), the school (`school/`), one folder per event (`events/<id>/`). The old repos stay as they are. | The repo-copy approach drifted at once: none of AA's fixes reached the Invitational (AA wrap-up, lesson 7). Jarrett wants the base to move on for every event, and each event to move on its own. | Dec 10 |
+| Each event deploys from its own branch `live/<event-id>`; `scripts/promote.sh` fast-forwards it to `main`. Not GitHub forks. | Promoting is per event and can be stopped (freeze for show week); forks of your own repo aren't allowed in one GitHub account, and merging between forks is the drift problem again. | Dec 10 |
+| Fresh git history; the Invitational and AA come in as event folders (Invitational archived, AA kept buildable as the reference event the tests run on). | The AA repo's history is 762 MB, and its seed words are in it. The old repos keep their history. | Dec 10 |
+| The engine reads the event through `engine/current-event` (`npm run event <id>`): `@event/...` and `@school/...` in code, layered public files, `index.html` and colors from `event.json`. | One build per event with no event text in engine code; Amplify picks the event with `EVENT=<id>`. | Dec 10 |
+| The backend's Parameter Store name comes from `event.json`, and its first value has no words. | Two events' backends can share an AWS account; a forgotten word fails closed instead of leaving a seed word live (AA, Nov 6). | Dec 10 |
+| Browser storage keys and the rehearsal channel use the event's `storage` prefix (AA keeps `invitational`). | Two events rehearsed on one computer don't mix; AA's phones and tests behave as before. | Dec 10 |
+| `scripts/check-deploy.mjs` runs first in both Amplify builds: no `EVENT`, a non-active event, or a branch other than `live/<EVENT>` stops the build. | A misconfigured Amplify app can never deploy over another event's sites. | Dec 10 |
+| `engine/tests/eventsmoke.py`: any event's routes open with no page error and show that event, not another. | The other tests check AA's data; this one checks a new event (even an empty one) before it's promoted. | Dec 10 |
+

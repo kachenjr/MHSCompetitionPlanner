@@ -54,7 +54,7 @@ PERIM = 14                                         # bus-width lane kept clear a
 
 def _kml9():
     import json
-    d = json.load(open(os.path.join(HERE, '..', '..', 'pkg', 'data', 'kml_n10.json')))
+    d = json.load(open(os.path.join(HERE, '..', '..', '..', 'school', 'kml', 'kml_n10.json')))
     sh = lambda pts: [(x + LOTC_SHIFT[0], y + LOTC_SHIFT[1]) for x, y in pts]
     return sh(d['Lot C - Usable Space']), [sh(d[f'Bus Lane {i}']) for i in range(1, 13)], sh(K['Lot C'])
 

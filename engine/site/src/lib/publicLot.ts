@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 // Same shape as LotRow in the internal site's backend.ts
 export interface LotRow { id: string; status: string; by?: string | null; at: string }
 import { LANES, type LaneStatus } from './site';
+import { key } from './event';
 
 let reader: Promise<(() => Promise<LotRow[]>) | null> | null = null;
 function getReader() {
@@ -24,7 +25,7 @@ function getReader() {
         }
       }
     } catch { /* fall through to local */ }
-    return async () => { try { return JSON.parse(localStorage.getItem('invitational.lot') || '[]') as LotRow[]; } catch { return []; } };
+    return async () => { try { return JSON.parse(localStorage.getItem(key('lot')) || '[]') as LotRow[]; } catch { return []; } };
   })();
   return reader;
 }

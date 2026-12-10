@@ -1,5 +1,9 @@
 # One-off tools
 
+> **Since Dec 10, 2026:** these tools read the current event (`npm run event <id>`) through `engine/pkg/ev.py`; school files
+> come from `school/`. Several are written around a field show (bays, trailers, the stadium) and need work for an indoor
+> show (`docs/ENGINE_BACKLOG.md`). Printouts with full names stay local (`events/<id>/printouts/private/`, ignored by git).
+
 Helpers used to produce print material and analysis for the Oct 24, 2026 Miamisburg Invitational. Not part of `npm run data`.
 
 | Tool | Use |

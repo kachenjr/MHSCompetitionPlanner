@@ -3,6 +3,7 @@
 // stay in sync for a rehearsal on one computer.
 import type { Session } from './auth';
 import { nowT } from '@site/lib/clock';
+import { EVENT, key } from '@site/lib/event';
 
 export type Kind = 'CHECKIN' | 'TRUCKS_IN' | 'BAY_LEFT' | 'BAY_ISSUE' | 'BAY_CLEAR' | 'TRUCK_GONE' | 'TRUCK_BACK' | 'GUIDE_ASSIGN' | 'BAND_MOVE' | 'MESSAGE' | 'UNDO' | 'HELLO'
   | 'POST' | 'CHECKOUT' | 'LANE' | 'LOT_FULL' | 'VOL_IN' | 'VOL_JOB' | 'VOL_OUT'
@@ -32,31 +33,31 @@ const fromRow = (r: Row): Activity => { let d: Record<string, unknown> = {}; try
 // ---------------------------------------------------------------- local (rehearsal) backend
 class LocalBackend implements Backend {
   mode = 'local' as const;
-  private ch = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('invitational') : null;
+  private ch = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(EVENT.storage) : null;
   private subs = new Set<(a: Activity) => void>(); private psubs = new Set<(p: Position) => void>();
   constructor(private s: Session) {
     this.ch?.addEventListener('message', (e) => { const m = e.data; if (m?.type === 'a') this.subs.forEach(f => f(m.a)); if (m?.type === 'p') this.psubs.forEach(f => f(m.p)); });
-    addEventListener('storage', (e) => { if (e.key === 'invitational.log' && !this.ch) this.list().then(l => l.length && this.subs.forEach(f => f(l[l.length - 1]))); });
+    addEventListener('storage', (e) => { if (e.key === key('log') && !this.ch) this.list().then(l => l.length && this.subs.forEach(f => f(l[l.length - 1]))); });
   }
   private read<T>(k: string): T[] { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } }
   private write(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or blocked */ } }
-  async list() { return this.read<Row>('invitational.log').map(fromRow); }
+  async list() { return this.read<Row>(key('log')).map(fromRow); }
   async add(a: ActivityIn) {
     const row: Row = { id: uid(), kind: a.kind, band: a.band ?? null, bay: a.bay ?? null, truck: a.truck ?? null, to: a.to ?? null, text: a.text ?? null,
       data: JSON.stringify({ ...(a.data || {}), et: nowT() }), actor: this.s.name, actorName: a.actorName ?? null, actorRole: this.s.role, at: new Date().toISOString() };
-    const log = this.read<Row>('invitational.log'); log.push(row); this.write('invitational.log', log);
+    const log = this.read<Row>(key('log')); log.push(row); this.write(key('log'), log);
     const act = fromRow(row); this.subs.forEach(f => f(act)); this.ch?.postMessage({ type: 'a', a: act });
   }
   onActivity(cb: (a: Activity) => void) { this.subs.add(cb); return () => { this.subs.delete(cb); }; }
-  async listPositions() { return this.read<Position>('invitational.pos'); }
+  async listPositions() { return this.read<Position>(key('pos')); }
   async setPosition(p: Omit<Position, 'id' | 'at'>) {
     const pos: Position = { ...p, id: this.s.name, at: new Date().toISOString() };
-    const all = this.read<Position>('invitational.pos').filter(x => x.id !== pos.id); all.push(pos); this.write('invitational.pos', all);
+    const all = this.read<Position>(key('pos')).filter(x => x.id !== pos.id); all.push(pos); this.write(key('pos'), all);
     this.psubs.forEach(f => f(pos)); this.ch?.postMessage({ type: 'p', p: pos });
   }
   onPosition(cb: (p: Position) => void) { this.psubs.add(cb); return () => { this.psubs.delete(cb); }; }
   async setLot(id: string, status: string) {
-    const all = this.read<LotRow>('invitational.lot').filter(x => x.id !== id); all.push({ id, status, by: this.s.name, at: new Date().toISOString() }); this.write('invitational.lot', all);
+    const all = this.read<LotRow>(key('lot')).filter(x => x.id !== id); all.push({ id, status, by: this.s.name, at: new Date().toISOString() }); this.write(key('lot'), all);
   }
 }
 
@@ -120,7 +121,7 @@ export async function checkToken(token: string): Promise<boolean | 'local'> {
 /** The code this phone signed in with was changed in Parameter Store: sign out so the person signs in with the new one. */
 function rejected(errors: unknown) {
   if (!/unauthori[sz]ed/i.test(JSON.stringify(errors ?? ''))) return;
-  try { localStorage.removeItem('invitational.session'); sessionStorage.removeItem('invitational.session'); dispatchEvent(new Event('invitational-session')); dispatchEvent(new Event('invitational-code-changed')); } catch { /* ignore */ }
+  try { localStorage.removeItem(key('session')); sessionStorage.removeItem(key('session')); dispatchEvent(new Event('invitational-session')); dispatchEvent(new Event('invitational-code-changed')); } catch { /* ignore */ }
 }
 
 let cached: Promise<Backend> | null = null; let cachedFor = '';
