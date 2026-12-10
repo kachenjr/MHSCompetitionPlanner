@@ -1,0 +1,1555 @@
+{
+ "north_flip_b": {
+  "plan": "north_flip_b",
+  "title": "V1.4: North flipped + pull-through drop",
+  "crossover": {
+   "car_band_encounters": 43,
+   "hc_encounters": 7,
+   "walking": 43,
+   "car_minutes_near_students": 5.0,
+   "hc_car_minutes": 0.7,
+   "by_place": {
+    "drive / sidewalk south of the sign": 12,
+    "truck rows / Lane 5-6 aisles": 16,
+    "Gate B drive / gap": 7,
+    "handicap aisles (Lanes 7-8)": 5,
+    "Gate A / west lane": 3
+   },
+   "by_hour": {
+    "12 pm": 2,
+    "5 pm": 3,
+    "2 pm": 5,
+    "1 pm": 2,
+    "3 pm": 6,
+    "6 pm": 13,
+    "7 pm": 7,
+    "9 pm": 4,
+    "8 pm": 1
+   },
+   "cars_past_working_trucks": 0,
+   "hc_past_working_trucks": 0,
+   "working_trucks_by_place": {},
+   "working_trucks_by_row": {},
+   "working_trucks_by_hour": {},
+   "hc_by_hour": {
+    "1": 0,
+    "12": 0,
+    "2": 1,
+    "3": 0,
+    "5": 2,
+    "6": 3,
+    "7": 0,
+    "8": 1,
+    "9": 0
+   },
+   "examples": [
+    [
+     "12:42",
+     "car 172",
+     "National Trail",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "12:54",
+     "car 191",
+     "Grant County props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "1:33",
+     "car 229",
+     "Grant County props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "1:51",
+     "car 262",
+     "Butler",
+     "Gate B drive / gap"
+    ],
+    [
+     "2:13",
+     "HC car 309",
+     "Colerain",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "2:26",
+     "car 333",
+     "Franklin",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "2:30",
+     "car 340",
+     "Grove City Christian",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "2:42",
+     "car 223",
+     "Butler",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "2:50",
+     "car 374",
+     "Grove City Christian",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "3:09",
+     "car 278",
+     "Taylor props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "3:09",
+     "car 398",
+     "Taylor props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "3:12",
+     "car 236",
+     "Taylor",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:12",
+     "car 404",
+     "Taylor",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:26",
+     "car 271",
+     "Mason County",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:49",
+     "car 287",
+     "Taylor props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "5:06",
+     "HC car 201",
+     "Waynesville",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:28",
+     "car 495",
+     "Brookville",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "5:57",
+     "HC car 543",
+     "Waynesville",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "6:06",
+     "car 572",
+     "Fairborn",
+     "Gate B drive / gap"
+    ],
+    [
+     "6:13",
+     "car 483",
+     "Carroll",
+     "drive / sidewalk south of the sign"
+    ]
+   ]
+  },
+  "traffic": {
+   "control_points": {
+    "Gate A": {
+     "cars_total": 0,
+     "trucks_total": 19,
+     "buses_total": 38,
+     "peak_cars_15min": 0,
+     "peak_at": "10:15",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "Gate B": {
+     "cars_total": 1559,
+     "trucks_total": 20,
+     "buses_total": 38,
+     "peak_cars_15min": 178,
+     "peak_at": "9:30",
+     "mixed_windows": 11,
+     "mixed_at": [
+      "12:15",
+      "12:30",
+      "1:00",
+      "1:15",
+      "3:30",
+      "3:45",
+      "4:45",
+      "5:15",
+      "5:30",
+      "9:30"
+     ]
+    },
+    "gap (Lane 1 aisle / sign)": {
+     "cars_total": 52,
+     "trucks_total": 19,
+     "buses_total": 24,
+     "peak_cars_15min": 16,
+     "peak_at": "7:00",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "west lane (south of Lane 1)": {
+     "cars_total": 0,
+     "trucks_total": 5,
+     "buses_total": 0,
+     "peak_cars_15min": 0,
+     "peak_at": "12:15",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "drive south of the sign": {
+     "cars_total": 1454,
+     "trucks_total": 2,
+     "buses_total": 3,
+     "peak_cars_15min": 161,
+     "peak_at": "9:30",
+     "mixed_windows": 1,
+     "mixed_at": [
+      "9:45"
+     ]
+    },
+    "Gate C (Lot C)": {
+     "cars_total": 0,
+     "trucks_total": 7,
+     "buses_total": 16,
+     "peak_cars_15min": 0,
+     "peak_at": "10:45",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "Gate D": {
+     "cars_total": 0,
+     "trucks_total": 9,
+     "buses_total": 13,
+     "peak_cars_15min": 0,
+     "peak_at": "5:15",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "Gate E (bus lot)": {
+     "cars_total": 0,
+     "trucks_total": 0,
+     "buses_total": 95,
+     "peak_cars_15min": 0,
+     "peak_at": "10:30",
+     "mixed_windows": 0,
+     "mixed_at": []
+    }
+   },
+   "car_truck_bus_interactions": 19,
+   "interactions_by_place": {
+    "Gate B drive / gap": 19
+   },
+   "interaction_examples": [
+    [
+     "12:36",
+     "HC car 165",
+     "Butler bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "1:06",
+     "car 204",
+     "Taylor bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "1:20",
+     "car 216",
+     "Mason County bus 1",
+     "Gate B drive / gap"
+    ],
+    [
+     "4:52",
+     "car 280",
+     "Fairborn bus 4",
+     "Gate B drive / gap"
+    ],
+    [
+     "4:52",
+     "car 311",
+     "Fairborn bus 4",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:21",
+     "car 476",
+     "Lebanon bus 3",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:21",
+     "car 478",
+     "Lebanon bus 3",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:22",
+     "HC car 480",
+     "Lebanon bus 4",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:23",
+     "car 483",
+     "Franklin semi",
+     "Gate B drive / gap"
+    ],
+    [
+     "9:36",
+     "car 450",
+     "John Hardin semi",
+     "Gate B drive / gap"
+    ],
+    [
+     "9:36",
+     "car 714",
+     "John Hardin semi",
+     "Gate B drive / gap"
+    ],
+    [
+     "9:36",
+     "car 758",
+     "John Hardin semi",
+     "Gate B drive / gap"
+    ],
+    [
+     "9:37",
+     "car 494",
+     "Waynesville box",
+     "Gate B drive / gap"
+    ],
+    [
+     "9:37",
+     "car 858",
+     "Waynesville box",
+     "Gate B drive / gap"
+    ],
+    [
+     "9:40",
+     "car 813",
+     "Piqua semi",
+     "Gate B drive / gap"
+    ]
+   ],
+   "early_truck_holds": 6,
+   "hold_minutes": 3.0,
+   "exit_queue": {
+    "Gate A": {
+     "cars_out": 0,
+     "max_queue": 0,
+     "clear_by": "9:00",
+     "lanes": 1
+    },
+    "Gate B": {
+     "cars_out": 363,
+     "max_queue": 3,
+     "clear_by": "9:50",
+     "lanes": 2
+    }
+   },
+   "notes": [
+    "Olentangy trucks arrive 5:25, Lot B lane 1 clear 5:20: wait 0 min"
+   ],
+   "last_early_truck_out": "5:28",
+   "row1_opens": "5:31"
+  },
+  "parking": {
+   "regular_day": 354,
+   "regular_evening": 417,
+   "handicap": 52,
+   "handicap_reserve": 0,
+   "peak_occupancy": 410,
+   "peak_at": "8:00",
+   "lot_A_peak": 0,
+   "hc_peak": 24,
+   "reserve_hc_used": 0,
+   "lot_full_at": null,
+   "overflow_cars": 0,
+   "cars_total": 780,
+   "sensitivity": {
+    "300": {
+     "cars": 641,
+     "overflow": 0,
+     "full_at": null
+    },
+    "350": {
+     "cars": 699,
+     "overflow": 0,
+     "full_at": null
+    },
+    "380": {
+     "cars": 733,
+     "overflow": 0,
+     "full_at": null
+    },
+    "420": {
+     "cars": 780,
+     "overflow": 0,
+     "full_at": null
+    },
+    "460": {
+     "cars": 826,
+     "overflow": 9,
+     "full_at": 590.8
+    },
+    "500": {
+     "cars": 872,
+     "overflow": 41,
+     "full_at": 574.2
+    }
+   },
+   "occupancy_curve": [
+    [
+     "11:00",
+     0
+    ],
+    [
+     "11:30",
+     0
+    ],
+    [
+     "12:00",
+     5
+    ],
+    [
+     "12:30",
+     29
+    ],
+    [
+     "1:00",
+     66
+    ],
+    [
+     "1:30",
+     86
+    ],
+    [
+     "2:00",
+     111
+    ],
+    [
+     "2:30",
+     153
+    ],
+    [
+     "3:00",
+     178
+    ],
+    [
+     "3:30",
+     179
+    ],
+    [
+     "4:00",
+     147
+    ],
+    [
+     "4:30",
+     119
+    ],
+    [
+     "5:00",
+     78
+    ],
+    [
+     "5:30",
+     75
+    ],
+    [
+     "6:00",
+     121
+    ],
+    [
+     "6:30",
+     182
+    ],
+    [
+     "7:00",
+     271
+    ],
+    [
+     "7:30",
+     369
+    ],
+    [
+     "8:00",
+     410
+    ],
+    [
+     "8:30",
+     384
+    ],
+    [
+     "9:00",
+     364
+    ],
+    [
+     "9:30",
+     240
+    ]
+   ]
+  },
+  "buses": {
+   "bus_lot_bays": 52,
+   "south_row": 39,
+   "north_row_buses": 6,
+   "overflow": 0
+  }
+ },
+ "north_flip": {
+  "plan": "north_flip",
+  "title": "North flipped (early trucks in Lot B)",
+  "crossover": {
+   "car_band_encounters": 51,
+   "hc_encounters": 5,
+   "walking": 51,
+   "car_minutes_near_students": 6.4,
+   "hc_car_minutes": 0.7,
+   "by_place": {
+    "drive / sidewalk south of the sign": 16,
+    "truck rows / Lane 5-6 aisles": 18,
+    "Gate B drive / gap": 9,
+    "handicap aisles (Lanes 7-8)": 4,
+    "Gate A / west lane": 4
+   },
+   "by_hour": {
+    "12 pm": 2,
+    "5 pm": 4,
+    "2 pm": 5,
+    "1 pm": 2,
+    "3 pm": 7,
+    "6 pm": 17,
+    "9 pm": 3,
+    "7 pm": 10,
+    "8 pm": 1
+   },
+   "cars_past_working_trucks": 0,
+   "hc_past_working_trucks": 0,
+   "working_trucks_by_place": {},
+   "working_trucks_by_row": {},
+   "working_trucks_by_hour": {},
+   "hc_by_hour": {
+    "1": 0,
+    "12": 0,
+    "2": 1,
+    "3": 0,
+    "5": 1,
+    "6": 2,
+    "7": 1,
+    "8": 0,
+    "9": 0
+   },
+   "examples": [
+    [
+     "12:42",
+     "car 172",
+     "National Trail",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "12:54",
+     "car 191",
+     "Grant County props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "1:33",
+     "car 229",
+     "Grant County props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "1:51",
+     "car 262",
+     "Butler",
+     "Gate B drive / gap"
+    ],
+    [
+     "2:13",
+     "HC car 309",
+     "Colerain",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "2:26",
+     "car 333",
+     "Franklin",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "2:30",
+     "car 340",
+     "Grove City Christian",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "2:42",
+     "car 223",
+     "Butler",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "2:50",
+     "car 374",
+     "Grove City Christian",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "3:09",
+     "car 278",
+     "Taylor props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "3:09",
+     "car 398",
+     "Taylor props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "3:12",
+     "car 236",
+     "Taylor",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:12",
+     "car 404",
+     "Taylor",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:26",
+     "car 271",
+     "Mason County",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:48",
+     "car 396",
+     "Waynesville",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:49",
+     "car 287",
+     "Taylor props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "5:06",
+     "HC car 201",
+     "Waynesville",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:28",
+     "car 495",
+     "Brookville",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "5:52",
+     "car 535",
+     "Piqua",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:54",
+     "car 537",
+     "Waynesville props",
+     "truck rows / Lane 5-6 aisles"
+    ]
+   ]
+  },
+  "traffic": {
+   "control_points": {
+    "Gate A": {
+     "cars_total": 0,
+     "trucks_total": 19,
+     "buses_total": 0,
+     "peak_cars_15min": 0,
+     "peak_at": "10:15",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "Gate B": {
+     "cars_total": 1560,
+     "trucks_total": 20,
+     "buses_total": 42,
+     "peak_cars_15min": 182,
+     "peak_at": "9:30",
+     "mixed_windows": 12,
+     "mixed_at": [
+      "12:15",
+      "12:45",
+      "1:00",
+      "3:15",
+      "3:30",
+      "4:15",
+      "4:45",
+      "5:00",
+      "5:15",
+      "5:30"
+     ]
+    },
+    "gap (Lane 1 aisle / sign)": {
+     "cars_total": 0,
+     "trucks_total": 19,
+     "buses_total": 0,
+     "peak_cars_15min": 0,
+     "peak_at": "5:15",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "west lane (south of Lane 1)": {
+     "cars_total": 0,
+     "trucks_total": 2,
+     "buses_total": 0,
+     "peak_cars_15min": 0,
+     "peak_at": "12:45",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "drive south of the sign": {
+     "cars_total": 1447,
+     "trucks_total": 2,
+     "buses_total": 3,
+     "peak_cars_15min": 156,
+     "peak_at": "9:30",
+     "mixed_windows": 1,
+     "mixed_at": [
+      "9:45"
+     ]
+    },
+    "Gate C (Lot C)": {
+     "cars_total": 0,
+     "trucks_total": 7,
+     "buses_total": 16,
+     "peak_cars_15min": 0,
+     "peak_at": "10:45",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "Gate D": {
+     "cars_total": 0,
+     "trucks_total": 9,
+     "buses_total": 13,
+     "peak_cars_15min": 0,
+     "peak_at": "5:15",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "Gate E (bus lot)": {
+     "cars_total": 0,
+     "trucks_total": 0,
+     "buses_total": 95,
+     "peak_cars_15min": 0,
+     "peak_at": "10:30",
+     "mixed_windows": 0,
+     "mixed_at": []
+    }
+   },
+   "car_truck_bus_interactions": 26,
+   "interactions_by_place": {
+    "Gate B drive / gap": 26
+   },
+   "interaction_examples": [
+    [
+     "12:15",
+     "car 145",
+     "Franklin bus 3",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:29",
+     "car 272",
+     "John Hardin bus 1",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:30",
+     "car 419",
+     "John Hardin bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:45",
+     "car 374",
+     "Waynesville bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:45",
+     "car 374",
+     "Waynesville bus 3",
+     "Gate B drive / gap"
+    ],
+    [
+     "4:46",
+     "car 428",
+     "Fairborn bus 4",
+     "Gate B drive / gap"
+    ],
+    [
+     "4:46",
+     "car 429",
+     "Fairborn bus 4",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:15",
+     "car 465",
+     "Lebanon bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:15",
+     "car 466",
+     "Lebanon bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:16",
+     "car 301",
+     "Lebanon bus 4",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:17",
+     "car 468",
+     "National Trail trailer",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:17",
+     "car 469",
+     "National Trail trailer",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:20",
+     "car 473",
+     "Grant County box",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:22",
+     "car 479",
+     "Alter box",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:23",
+     "car 481",
+     "Grove City Christian box",
+     "Gate B drive / gap"
+    ]
+   ],
+   "early_truck_holds": 3,
+   "hold_minutes": 1.5,
+   "exit_queue": {
+    "Gate A": {
+     "cars_out": 0,
+     "max_queue": 0,
+     "clear_by": "9:00",
+     "lanes": 1
+    },
+    "Gate B": {
+     "cars_out": 364,
+     "max_queue": 2,
+     "clear_by": "9:50",
+     "lanes": 2
+    }
+   },
+   "notes": [
+    "Olentangy trucks arrive 5:25, Lot B lane 1 clear 5:23: wait 0 min"
+   ],
+   "last_early_truck_out": "5:32",
+   "row1_opens": "5:35"
+  },
+  "parking": {
+   "regular_day": 354,
+   "regular_evening": 419,
+   "handicap": 52,
+   "handicap_reserve": 0,
+   "peak_occupancy": 410,
+   "peak_at": "8:00",
+   "lot_A_peak": 0,
+   "hc_peak": 16,
+   "reserve_hc_used": 0,
+   "lot_full_at": null,
+   "overflow_cars": 0,
+   "cars_total": 780,
+   "sensitivity": {
+    "300": {
+     "cars": 641,
+     "overflow": 0,
+     "full_at": null
+    },
+    "350": {
+     "cars": 699,
+     "overflow": 0,
+     "full_at": null
+    },
+    "380": {
+     "cars": 733,
+     "overflow": 0,
+     "full_at": null
+    },
+    "420": {
+     "cars": 780,
+     "overflow": 0,
+     "full_at": null
+    },
+    "460": {
+     "cars": 826,
+     "overflow": 0,
+     "full_at": null
+    },
+    "500": {
+     "cars": 872,
+     "overflow": 36,
+     "full_at": 576.1
+    }
+   },
+   "occupancy_curve": [
+    [
+     "11:00",
+     0
+    ],
+    [
+     "11:30",
+     0
+    ],
+    [
+     "12:00",
+     5
+    ],
+    [
+     "12:30",
+     29
+    ],
+    [
+     "1:00",
+     66
+    ],
+    [
+     "1:30",
+     86
+    ],
+    [
+     "2:00",
+     111
+    ],
+    [
+     "2:30",
+     153
+    ],
+    [
+     "3:00",
+     178
+    ],
+    [
+     "3:30",
+     179
+    ],
+    [
+     "4:00",
+     147
+    ],
+    [
+     "4:30",
+     119
+    ],
+    [
+     "5:00",
+     78
+    ],
+    [
+     "5:30",
+     75
+    ],
+    [
+     "6:00",
+     121
+    ],
+    [
+     "6:30",
+     182
+    ],
+    [
+     "7:00",
+     271
+    ],
+    [
+     "7:30",
+     369
+    ],
+    [
+     "8:00",
+     410
+    ],
+    [
+     "8:30",
+     384
+    ],
+    [
+     "9:00",
+     364
+    ],
+    [
+     "9:30",
+     240
+    ]
+   ]
+  },
+  "buses": {
+   "bus_lot_bays": 52,
+   "south_row": 39,
+   "north_row_buses": 6,
+   "overflow": 0
+  }
+ },
+ "north_a": {
+  "plan": "north_a",
+  "title": "North Lot Plan (Exit Only drop)",
+  "crossover": {
+   "car_band_encounters": 33,
+   "hc_encounters": 3,
+   "walking": 33,
+   "car_minutes_near_students": 3.9,
+   "hc_car_minutes": 0.3,
+   "by_place": {
+    "Gate B drive / gap": 4,
+    "drive / sidewalk south of the sign": 13,
+    "truck rows / Lane 5-6 aisles": 12,
+    "handicap aisles (Lanes 7-8)": 1,
+    "Gate A / west lane": 3
+   },
+   "by_hour": {
+    "2 pm": 4,
+    "12 pm": 1,
+    "1 pm": 2,
+    "3 pm": 7,
+    "6 pm": 8,
+    "5 pm": 2,
+    "9 pm": 2,
+    "8 pm": 2,
+    "7 pm": 5
+   },
+   "cars_past_working_trucks": 3,
+   "hc_past_working_trucks": 0,
+   "working_trucks_by_place": {
+    "Lot B upper aisles (Lanes 1-4)": 3
+   },
+   "working_trucks_by_row": {
+    "B3S": 3
+   },
+   "working_trucks_by_hour": {
+    "7": 1,
+    "8": 1,
+    "9": 1
+   },
+   "hc_by_hour": {
+    "1": 0,
+    "12": 0,
+    "2": 1,
+    "3": 0,
+    "5": 0,
+    "6": 2,
+    "7": 0,
+    "8": 0,
+    "9": 0
+   },
+   "examples": [
+    [
+     "12:42",
+     "car 172",
+     "National Trail",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "1:34",
+     "car 229",
+     "Grant County props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "1:53",
+     "car 264",
+     "Grant County",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "2:13",
+     "HC car 309",
+     "Colerain",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "2:21",
+     "car 166",
+     "Taylor",
+     "Gate B drive / gap"
+    ],
+    [
+     "2:26",
+     "car 333",
+     "Franklin",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "2:42",
+     "car 223",
+     "Butler",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:09",
+     "car 278",
+     "Taylor props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "3:09",
+     "car 398",
+     "Taylor props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "3:12",
+     "car 236",
+     "Taylor",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:12",
+     "car 404",
+     "Taylor",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:26",
+     "car 271",
+     "Mason County",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "3:48",
+     "car 396",
+     "Waynesville",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:49",
+     "car 287",
+     "Taylor props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "5:28",
+     "car 495",
+     "Brookville",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "5:51",
+     "car 535",
+     "Piqua",
+     "Gate B drive / gap"
+    ],
+    [
+     "6:13",
+     "car 483",
+     "Carroll",
+     "drive / sidewalk south of the sign"
+    ],
+    [
+     "6:36",
+     "car 643",
+     "John Hardin",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "6:38",
+     "car 653",
+     "Piqua props",
+     "truck rows / Lane 5-6 aisles"
+    ],
+    [
+     "6:40",
+     "HC car 662",
+     "Piqua props",
+     "handicap aisles (Lanes 7-8)"
+    ]
+   ]
+  },
+  "traffic": {
+   "control_points": {
+    "Gate A": {
+     "cars_total": 0,
+     "trucks_total": 19,
+     "buses_total": 0,
+     "peak_cars_15min": 0,
+     "peak_at": "10:15",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "Gate B": {
+     "cars_total": 1488,
+     "trucks_total": 20,
+     "buses_total": 42,
+     "peak_cars_15min": 169,
+     "peak_at": "9:30",
+     "mixed_windows": 12,
+     "mixed_at": [
+      "12:15",
+      "12:45",
+      "1:00",
+      "3:15",
+      "3:30",
+      "4:15",
+      "4:45",
+      "5:00",
+      "5:15",
+      "5:30"
+     ]
+    },
+    "gap (Lane 1 aisle / sign)": {
+     "cars_total": 0,
+     "trucks_total": 19,
+     "buses_total": 0,
+     "peak_cars_15min": 0,
+     "peak_at": "5:15",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "west lane (south of Lane 1)": {
+     "cars_total": 0,
+     "trucks_total": 1,
+     "buses_total": 0,
+     "peak_cars_15min": 0,
+     "peak_at": "4:30",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "drive south of the sign": {
+     "cars_total": 1483,
+     "trucks_total": 2,
+     "buses_total": 3,
+     "peak_cars_15min": 168,
+     "peak_at": "9:30",
+     "mixed_windows": 1,
+     "mixed_at": [
+      "9:45"
+     ]
+    },
+    "Gate C (Lot C)": {
+     "cars_total": 0,
+     "trucks_total": 7,
+     "buses_total": 16,
+     "peak_cars_15min": 0,
+     "peak_at": "10:45",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "Gate D": {
+     "cars_total": 0,
+     "trucks_total": 9,
+     "buses_total": 13,
+     "peak_cars_15min": 0,
+     "peak_at": "5:15",
+     "mixed_windows": 0,
+     "mixed_at": []
+    },
+    "Gate E (bus lot)": {
+     "cars_total": 0,
+     "trucks_total": 0,
+     "buses_total": 95,
+     "peak_cars_15min": 0,
+     "peak_at": "10:30",
+     "mixed_windows": 0,
+     "mixed_at": []
+    }
+   },
+   "car_truck_bus_interactions": 29,
+   "interactions_by_place": {
+    "Gate B drive / gap": 29
+   },
+   "interaction_examples": [
+    [
+     "12:15",
+     "car 145",
+     "Franklin bus 3",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:29",
+     "car 272",
+     "John Hardin bus 1",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:30",
+     "car 419",
+     "John Hardin bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:45",
+     "car 374",
+     "Waynesville bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "3:45",
+     "car 374",
+     "Waynesville bus 3",
+     "Gate B drive / gap"
+    ],
+    [
+     "4:46",
+     "car 428",
+     "Fairborn bus 4",
+     "Gate B drive / gap"
+    ],
+    [
+     "4:46",
+     "car 429",
+     "Fairborn bus 4",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:15",
+     "car 465",
+     "Lebanon bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:15",
+     "car 466",
+     "Lebanon bus 2",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:16",
+     "car 301",
+     "Lebanon bus 4",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:17",
+     "car 468",
+     "National Trail trailer",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:20",
+     "car 473",
+     "Grant County box",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:21",
+     "HC car 480",
+     "Alter box",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:21",
+     "car 476",
+     "Alter box",
+     "Gate B drive / gap"
+    ],
+    [
+     "5:21",
+     "car 478",
+     "Alter box",
+     "Gate B drive / gap"
+    ]
+   ],
+   "early_truck_holds": 3,
+   "hold_minutes": 1.5,
+   "exit_queue": {
+    "Gate A": {
+     "cars_out": 0,
+     "max_queue": 0,
+     "clear_by": "9:00",
+     "lanes": 1
+    },
+    "Gate B": {
+     "cars_out": 332,
+     "max_queue": 3,
+     "clear_by": "9:46",
+     "lanes": 2
+    }
+   },
+   "notes": [
+    "Olentangy trucks arrive 5:25, Lot A lane 1 clear 5:22: wait 0 min"
+   ],
+   "last_early_truck_out": "5:32",
+   "row1_opens": null
+  },
+  "parking": {
+   "regular_day": 354,
+   "regular_evening": 354,
+   "handicap": 52,
+   "handicap_reserve": 0,
+   "peak_occupancy": 376,
+   "peak_at": "7:55",
+   "lot_A_peak": 0,
+   "hc_peak": 22,
+   "reserve_hc_used": 0,
+   "lot_full_at": "7:31",
+   "overflow_cars": 36,
+   "cars_total": 780,
+   "sensitivity": {
+    "300": {
+     "cars": 641,
+     "overflow": 0,
+     "full_at": null
+    },
+    "350": {
+     "cars": 699,
+     "overflow": 0,
+     "full_at": null
+    },
+    "380": {
+     "cars": 733,
+     "overflow": 0,
+     "full_at": null
+    },
+    "420": {
+     "cars": 780,
+     "overflow": 36,
+     "full_at": 570.9
+    },
+    "460": {
+     "cars": 826,
+     "overflow": 70,
+     "full_at": 555.7
+    },
+    "500": {
+     "cars": 872,
+     "overflow": 105,
+     "full_at": 548.1
+    }
+   },
+   "occupancy_curve": [
+    [
+     "11:00",
+     0
+    ],
+    [
+     "11:30",
+     0
+    ],
+    [
+     "12:00",
+     5
+    ],
+    [
+     "12:30",
+     29
+    ],
+    [
+     "1:00",
+     66
+    ],
+    [
+     "1:30",
+     86
+    ],
+    [
+     "2:00",
+     111
+    ],
+    [
+     "2:30",
+     153
+    ],
+    [
+     "3:00",
+     178
+    ],
+    [
+     "3:30",
+     179
+    ],
+    [
+     "4:00",
+     147
+    ],
+    [
+     "4:30",
+     119
+    ],
+    [
+     "5:00",
+     78
+    ],
+    [
+     "5:30",
+     75
+    ],
+    [
+     "6:00",
+     121
+    ],
+    [
+     "6:30",
+     182
+    ],
+    [
+     "7:00",
+     271
+    ],
+    [
+     "7:30",
+     369
+    ],
+    [
+     "8:00",
+     375
+    ],
+    [
+     "8:30",
+     349
+    ],
+    [
+     "9:00",
+     332
+    ],
+    [
+     "9:30",
+     221
+    ]
+   ]
+  },
+  "buses": {
+   "bus_lot_bays": 52,
+   "south_row": 39,
+   "north_row_buses": 6,
+   "overflow": 0
+  }
+ }
+}

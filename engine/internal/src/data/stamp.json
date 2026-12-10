@@ -1,0 +1,4 @@
+{
+ "site": "ca06c063dbdf94d2",
+ "note": "content hash of site/src, site/public and site/package*.json; see site/scripts/stamp-internal.mjs"
+}

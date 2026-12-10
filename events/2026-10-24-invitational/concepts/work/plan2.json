@@ -1,0 +1,203 @@
+[
+{
+"band": "National Trail",
+"row": "R1",
+"side": "N",
+"a": 0,
+"b": 94,
+"arr": 35.751576734228976,
+"dep": 435.0,
+"kinds": [
+"trailer"
+],
+"cls": "A",
+"wu": null
+},
+{
+"band": "Grant County",
+"row": "R1",
+"side": "N",
+"a": 94,
+"b": 219,
+"arr": 50.708078330057404,
+"dep": 436.5,
+"kinds": [
+"box",
+"trailer"
+],
+"cls": "A",
+"wu": null
+},
+{
+"band": "Alter",
+"row": "R1",
+"side": "N",
+"a": 219,
+"b": 295,
+"arr": 80.57607833005741,
+"dep": 438.0,
+"kinds": [
+"box"
+],
+"cls": "A",
+"wu": null
+},
+{
+"band": "Franklin",
+"row": "R1",
+"side": "N",
+"a": 295,
+"b": 417,
+"arr": 140.61957673422896,
+"dep": 441.0,
+"kinds": [
+"semi"
+],
+"cls": "AA",
+"wu": null
+},
+{
+"band": "Grove City Christian",
+"row": "R1",
+"side": "S",
+"a": 0,
+"b": 76,
+"arr": 110.69007950441559,
+"dep": 439.5,
+"kinds": [
+"box"
+],
+"cls": "AA",
+"wu": null
+},
+{
+"band": "Butler",
+"row": "R1",
+"side": "S",
+"a": 76,
+"b": 201,
+"arr": 155.5580795044156,
+"dep": 442.5,
+"kinds": [
+"box",
+"trailer"
+],
+"cls": "AA",
+"wu": null
+},
+{
+"band": "Taylor",
+"row": "R1",
+"side": "S",
+"a": 201,
+"b": 326,
+"arr": 185.64808668660183,
+"dep": 444.0,
+"kinds": [
+"box",
+"trailer"
+],
+"cls": "AA",
+"wu": null
+},
+{
+"band": "Mason County",
+"row": "R1",
+"side": "S",
+"a": 326,
+"b": 402,
+"arr": 200.51608668660182,
+"dep": 445.5,
+"kinds": [
+"box"
+],
+"cls": "AA",
+"wu": null
+},
+{
+"band": "John Hardin",
+"row": "R2",
+"side": "N",
+"a": 0,
+"b": 137,
+"arr": 390,
+"dep": 680.5,
+"kinds": [
+"semi"
+],
+"cls": "AAA",
+"wu": 430
+},
+{
+"band": "Waynesville",
+"row": "R2",
+"side": "N",
+"a": 137,
+"b": 277,
+"arr": 405,
+"dep": 682.0,
+"kinds": [
+"box",
+"trailer"
+],
+"cls": "AAA",
+"wu": 445
+},
+{
+"band": "Piqua",
+"row": "R2",
+"side": "N",
+"a": 277,
+"b": 414,
+"arr": 450,
+"dep": 685.0,
+"kinds": [
+"semi"
+],
+"cls": "AAAA",
+"wu": 490
+},
+{
+"band": "Fairborn",
+"row": "R2",
+"side": "S",
+"a": 0,
+"b": 137,
+"arr": 465,
+"dep": 686.5,
+"kinds": [
+"semi"
+],
+"cls": "AAAA",
+"wu": 505
+},
+{
+"band": "Lebanon",
+"row": "R2",
+"side": "S",
+"a": 137,
+"b": 274,
+"arr": 495,
+"dep": 704.5,
+"kinds": [
+"semi"
+],
+"cls": "AAAA",
+"wu": 535
+},
+{
+"band": "Olentangy",
+"row": "R2",
+"side": "S",
+"a": 274,
+"b": 442,
+"arr": 510,
+"dep": 706.0,
+"kinds": [
+"semi",
+"box"
+],
+"cls": "AAAA",
+"wu": 550
+}
+]

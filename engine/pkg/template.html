@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miamisburg Invitational — Site Flow Animation (Oct 24, 2026)</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f3f0;--fg:#111;--panel:#ffffffee;--accent:#1f3b8f;--muted:#666}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111;--fg:#eee;--panel:#1c1c1ee8;--accent:#8fb0ff;--muted:#aaa}}
+:root[data-theme="dark"]{--bg:#111;--fg:#eee;--panel:#1c1c1ee8;--accent:#8fb0ff;--muted:#aaa}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+#wrap{position:relative;width:100%;height:100%}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#ctl{position:absolute;left:8px;right:8px;bottom:8px;background:var(--panel);border-radius:10px;padding:8px 12px;box-shadow:0 2px 12px #0004;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#clock{font-size:22px;font-weight:700;min-width:96px;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1 1 260px;min-width:160px}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:6px 12px;font-size:14px;cursor:pointer}
+button.sec{background:#888}
+label.tg{display:inline-flex;gap:4px;align-items:center;color:var(--muted);user-select:none}
+#stats{position:absolute;top:8px;left:8px;background:var(--panel);border-radius:10px;padding:8px 12px;box-shadow:0 2px 12px #0004;max-width:min(380px,92vw);font-size:13px}
+#stats b{color:var(--accent)}
+#stats .row{display:flex;gap:10px;flex-wrap:wrap}
+#legend{position:absolute;top:8px;right:8px;background:var(--panel);border-radius:10px;padding:8px 12px;box-shadow:0 2px 12px #0004;font-size:12px;max-width:260px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #0006}
+#hint{color:var(--muted);font-size:12px}
+details summary{cursor:pointer}
+#bands{max-height:38vh;overflow:auto;font-size:12px;margin-top:6px;border-top:1px solid #8884;padding-top:4px}
+#bands div{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+</style></head><body>
+<div id="wrap"><canvas id="c"></canvas>
+<div id="stats"><div class="row"><span>Trucks on site: <b id="st_tr">0</b></span><span>Buses on site: <b id="st_bu">0</b></span></div>
+<div class="row"><span>Bus lot: <b id="st_bl">0</b>/38</span><span>Lane pickup: <b id="st_ln">0</b>/10</span><span>Lot B (spokes): <b id="st_sp">0</b></span></div>
+<div class="row"><span>Bands at lots: <b id="st_lot">0</b></span><span>warm-up: <b id="st_wu">0</b></span><span>field/stands: <b id="st_fd">0</b></span></div>
+<details><summary>Band status</summary><div id="bands"></div></details>
+<div id="hint">Drag to pan · wheel/pinch to zoom · Space = play/pause · ←/→ = ±5 min</div></div>
+<div id="legend"><div><span class="sw" style="background:#3c3c3c"></span>semi <span class="sw" style="background:#2878c8"></span>box truck <span class="sw" style="background:#5a5a5a;width:10px"></span>trailer <span class="sw" style="background:#ffc800"></span>bus</div>
+<div style="margin-top:4px"><span class="sw" style="background:#ff40ff;border-radius:50%"></span>band (size = students) <span class="sw" style="background:#8a5a2b"></span>props/pit crew <span class="sw" style="background:#fff6;border:1px dashed #fff"></span>walking paths</div>
+<div style="margin-top:4px;color:var(--muted)">Base: Ohio OSIP III 2022 3-inch orthoimagery (public domain). Times from the CompetitionSuite schedule, vehicles from the transport sheet, lots per the master plan. Speeds: roads 12 mph, lots 7 mph, walking 2.5 mph.</div></div>
+<div id="ctl"><button id="play">▶ Play</button><button class="sec" id="rst">10:00</button><span id="clock">10:00 AM</span>
+<input type="range" id="t" min="0" max="750" step="0.25" value="0">
+<label class="tg">speed <select id="spd"><option value="30" selected>30×</option><option value="60">60×</option><option value="120">120×</option><option value="300">300×</option></select></label>
+<label class="tg"><input type="checkbox" id="l_tr" checked>trucks</label><label class="tg"><input type="checkbox" id="l_bu" checked>buses</label><label class="tg"><input type="checkbox" id="l_ba" checked>bands</label><label class="tg"><input type="checkbox" id="l_pr" checked>props</label><label class="tg"><input type="checkbox" id="l_pa" checked>paths</label><label class="tg"><input type="checkbox" id="l_kml">site lines</label><label class="tg"><input type="checkbox" id="l_lb" checked>labels</label>
+</div></div>
+<script>
+const CFG=__CFG__; const DATA=__DATA__; const IMG="data:image/jpeg;base64,__IMG__";
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'); const img=new Image(); img.src=IMG;
+let view={x:0,y:0,s:1}; let t=0,playing=false,last=0;
+const Q=id=>document.getElementById(id);
+function fx(X){return (X-CFG.X0)*CFG.S} function fy(Y){return (CFG.Y0-Y)*CFG.S}
+function resize(){const r=cv.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;fit();}
+function fit(){const r=cv.getBoundingClientRect();const s=Math.min(r.width/CFG.W,r.height/CFG.H)*devicePixelRatio;view={s:s,x:(cv.width-CFG.W*s)/2,y:(cv.height-CFG.H*s)/2};}
+window.addEventListener('resize',resize);
+// ---- entity position at time t
+function posAt(e,t){const L=e.legs;if(!L.length)return null;if(t<L[0].t0)return null;if(t>L[L.length-1].t1+0.01)return null;
+ let cur=null;for(const g of L){if(t>=g.t0){cur=g;}else break;}
+ if(!cur)return null; const p=cur.pts;
+ if(t>=cur.t1){const n=p.length;const a=p[n-2]||p[n-1],b=p[n-1];return {x:b[0],y:b[1],h:(e.ang!==undefined&&cur===L[0])?e.ang*Math.PI/180:Math.atan2(b[1]-a[1],b[0]-a[0])+(cur.rev?Math.PI:0),moving:false,leg:cur};}
+ // interpolate by distance
+ let tot=0,segs=[];for(let i=0;i<p.length-1;i++){const d=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);segs.push(d);tot+=d;}
+ let want=tot*(t-cur.t0)/(cur.t1-cur.t0),acc=0;
+ for(let i=0;i<segs.length;i++){if(acc+segs[i]>=want||i==segs.length-1){const f=segs[i]?(want-acc)/segs[i]:0;const a=p[i],b=p[i+1];return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:Math.atan2(b[1]-a[1],b[0]-a[0])+(cur.rev?Math.PI:0),moving:true,leg:cur};}acc+=segs[i];}
+ return null;}
+function inPoly(poly,x,y){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)ins=!ins;}return ins;}
+const K=DATA.static.kml; const BUSLOT=K['Bus Lot'],LANE=K['No Traffic Lane'],MAINLOT=K['Main Lot ( Truck B and Spectator'],LOTA=K['Truck Lot A'],LOTC=K['Lot C'],WUA=K['Warm up A'],WUB=K['Warm Up B'],WUC=K['Warm Up C'];
+const FIELD=K['Performance Field'];
+const VEH={semi:[72,8.5,'#3c3c3c'],box:[26,8,'#2878c8'],trailer:[44,7,'#5a5a5a'],bus:[40,10,'#ffc800']};
+const PATHS=['Lot A Band Path To Warm Up A/B','Lot B Path to Warmup A/B','Lot C path to Warmup C','Warm Up C to Band Entrance','Warm up A/B to Band Entrance','Band Exit back to Lot A/B','Band Exit back to Lot C','Spectator Entrance Path'];
+const ZONES=['Warm up A','Warm Up B','Warm Up C','Performance Field','Prop Staging Area 1','Prop Staging Area 2','Visitor Stands','Home Stands'];
+function drawGates(lw){   // gates: thick bar + a clear name tag on the campus side, same size on screen at any zoom (Oct 20, Jarrett)
+ const GL={'Gate A':'Gate A \u00b7 trucks & buses','Gate B':'Gate B \u00b7 main entrance','Gate C':'Gate C \u00b7 Lot C','Gate D':'Gate D \u00b7 Gebhart Rd','Gate E':'Gate E \u00b7 bus lot'};
+ for(const k in GL){const p=K[k];if(!p)continue;ctx.lineCap='round';ctx.lineWidth=9*lw;ctx.strokeStyle='#000';ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(fx(q[0]),fy(q[1])):ctx.moveTo(fx(q[0]),fy(q[1])));ctx.stroke();
+  ctx.lineWidth=5*lw;ctx.strokeStyle='#ffd60a';ctx.stroke();ctx.lineCap='butt';
+  const mx=fx(p.reduce((a,q)=>a+q[0],0)/p.length),my=fy(p.reduce((a,q)=>a+q[1],0)/p.length);const east=(k==='Gate D'||k==='Gate E');
+  ctx.font=`700 ${15*lw}px system-ui`;const t=GL[k],w=ctx.measureText(t).width,h=22*lw,pad=7*lw;
+  const bx=east?mx-w-2*pad-14*lw:mx-w/2-pad, by=east?my-h/2:my+14*lw;
+  ctx.fillStyle='#000000e0';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,w+2*pad,h,6*lw);else ctx.rect(bx,by,w+2*pad,h);ctx.fill();
+  ctx.strokeStyle='#ffd60a';ctx.lineWidth=1.5*lw;ctx.stroke();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(t,bx+pad,by+h/2);ctx.textBaseline='alphabetic';}
+ // volunteer page embeds: ?mark=x,y,label;... draws a pulsing ring at that volunteer's post
+ for(const m of (window.MARKS||[])){const px=fx(m[0]),py=fy(m[1]),ph=(performance.now()/600)%1;
+  ctx.beginPath();ctx.arc(px,py,(10+14*ph)*lw,0,Math.PI*2);ctx.strokeStyle=`rgba(240,120,200,${1-ph})`;ctx.lineWidth=4*lw;ctx.stroke();
+  ctx.beginPath();ctx.arc(px,py,7*lw,0,Math.PI*2);ctx.fillStyle='#f078c8';ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2*lw;ctx.stroke();
+  if(m[2]){ctx.font=`700 ${14*lw}px system-ui`;const w=ctx.measureText(m[2]).width,h=20*lw,pad=6*lw,bx=px-w/2-pad,by=py-h-14*lw;
+   ctx.fillStyle='#f078c8';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,w+2*pad,h,6*lw);else ctx.rect(bx,by,w+2*pad,h);ctx.fill();
+   ctx.fillStyle='#000';ctx.textBaseline='middle';ctx.fillText(m[2],bx+pad,by+h/2);ctx.textBaseline='alphabetic';}}}
+function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg');ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.setTransform(view.s,0,0,view.s,view.x,view.y); if(img.complete)ctx.drawImage(img,0,0);
+ const S=CFG.S; const lw=1/view.s;
+ if(Q('l_kml').checked){ctx.lineWidth=2*lw+1;ctx.strokeStyle='#00e5ff';for(const k in K){const p=K[k];ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(fx(q[0]),fy(q[1])):ctx.moveTo(fx(q[0]),fy(q[1])));ctx.stroke();}}
+ if(Q('l_pa').checked){ctx.lineWidth=2*lw+1;ctx.strokeStyle='#00ff9a';for(const k of ZONES){const p=K[k];if(!p)continue;ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(fx(q[0]),fy(q[1])):ctx.moveTo(fx(q[0]),fy(q[1])));ctx.closePath();ctx.stroke();ctx.font=`${Math.max(9,12*lw+2)}px system-ui`;ctx.fillStyle='#00ff9a';ctx.fillText(k,fx(p[0][0])+3,fy(p[0][1])+14);}}
+ if(Q('l_pa').checked){ctx.setLineDash([6*lw+2,6*lw+2]);ctx.lineWidth=2*lw+1.5;ctx.strokeStyle='#ffffffb0';for(const k of PATHS){const p=K[k];if(!p)continue;ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(fx(q[0]),fy(q[1])):ctx.moveTo(fx(q[0]),fy(q[1])));ctx.stroke();}ctx.setLineDash([]);}
+ for(const b of (DATA.static.bays||[])){const p=b.pts;ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(fx(q[0]),fy(q[1])):ctx.moveTo(fx(q[0]),fy(q[1])));ctx.closePath();ctx.fillStyle='#ffffff18';ctx.fill();ctx.lineWidth=1.2*lw+0.8;ctx.strokeStyle='#ffffffb0';ctx.setLineDash([4*lw+2,3*lw+2]);ctx.stroke();ctx.setLineDash([]);if(Q('l_lb').checked){ctx.font=`${Math.max(9,11*lw+2)}px system-ui`;ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=3*lw;ctx.strokeText(b.name,fx(p[0][0])+4,fy(p[0][1])-4);ctx.fillText(b.name,fx(p[0][0])+4,fy(p[0][1])-4);}}
+ for(const p of (DATA.static.posts||[])){ctx.beginPath();ctx.arc(fx(p[0]),fy(p[1]),4*S,0,Math.PI*2);ctx.fillStyle='#ff6a00';ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=lw;ctx.stroke();ctx.font=`${Math.max(9,11*lw+2)}px system-ui`;ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=3*lw;const lbl=(typeof p[2]==='string')?p[2]:('P'+p[2]);ctx.strokeText(lbl,fx(p[0])-6,fy(p[1])-6*S);ctx.fillText(lbl,fx(p[0])-6,fy(p[1])-6*S);}
+ let st={tr:0,bu:0,bl:0,ln:0,sp:0,lot:0,wu:0,fd:0};const rows=[];
+ const showT=Q('l_tr').checked,showB=Q('l_bu').checked,showBa=Q('l_ba').checked,showPr=Q('l_pr').checked,lab=Q('l_lb').checked;
+ for(const e of DATA.entities){const p=posAt(e,t);if(!p)continue;
+  if(e.kind==='truck'||e.kind==='bus'){const v=VEH[e.kind==='bus'?'bus':e.vkind];
+   if(e.kind==='truck')st.tr++; else {st.bu++; if(!p.moving){ if(inPoly(BUSLOT,p.x,p.y))st.bl++; else if(inPoly(LANE,p.x,p.y))st.ln++; else if(inPoly(MAINLOT,p.x,p.y))st.sp++; } }
+   if((e.kind==='truck'&&!showT)||(e.kind==='bus'&&!showB))continue;
+   ctx.save();ctx.translate(fx(p.x),fy(p.y));ctx.rotate(-p.h);ctx.fillStyle=v[2];ctx.fillRect(-v[0]*S/2,-v[1]*S/2,v[0]*S,v[1]*S);ctx.strokeStyle=p.moving?'#fff':'#000';ctx.lineWidth=lw+0.5;ctx.strokeRect(-v[0]*S/2,-v[1]*S/2,v[0]*S,v[1]*S);
+   if(e.vkind==='semi'){ctx.fillStyle='#c83232';ctx.fillRect(v[0]*S/2-20*S,-v[1]*S/2,20*S,v[1]*S);} ctx.restore();
+  } else if(e.kind==='props'){ if(!showPr)continue; const r=e.size*S*0.8; ctx.save();ctx.translate(fx(p.x),fy(p.y));ctx.rotate(-p.h);ctx.fillStyle='#8a5a2bcc';ctx.fillRect(-r,-r*0.6,r*2,r*1.2);ctx.strokeStyle='#000';ctx.lineWidth=lw;ctx.strokeRect(-r,-r*0.6,r*2,r*1.2);ctx.restore(); if(lab&&p.moving){ctx.font=`${Math.max(9,11*lw+2)}px system-ui`;ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=3*lw;ctx.strokeText(e.band+' props',fx(p.x)+r+2,fy(p.y)+4);ctx.fillText(e.band+' props',fx(p.x)+r+2,fy(p.y)+4);}
+  } else if(e.kind==='band'){const r=Math.sqrt(e.students)*0.9*S;
+   const loc=inPoly(LOTA,p.x,p.y)||inPoly(MAINLOT,p.x,p.y)||inPoly(LOTC,p.x,p.y)?'lot':(inPoly(WUA,p.x,p.y)||inPoly(WUB,p.x,p.y)||inPoly(WUC,p.x,p.y))?'wu':(p.y<-230?'fd':'walk');
+   st[loc==='lot'?'lot':loc==='wu'?'wu':loc==='fd'?'fd':'lot']+= (loc==='walk'?0:1);
+   rows.push([e.name,e.cls,loc==='walk'?(p.moving?'walking':'—'):loc==='lot'?'at trucks':loc==='wu'?'warm-up':'field / stands']);
+   if(!showBa)continue;
+   if(FIELD&&!p.moving&&inPoly(FIELD,p.x,p.y)){const L=e.name.trim()[0].toUpperCase();ctx.font=`900 ${110*S}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8*S;ctx.strokeStyle='#000';ctx.strokeText(L,fx(p.x),fy(p.y));ctx.fillStyle=e.cls==='HOST'?'#4ad0ff':'#ff40ff';ctx.fillText(L,fx(p.x),fy(p.y));ctx.textAlign='start';ctx.textBaseline='alphabetic';if(lab){ctx.font=`${Math.max(10,13*lw+2)}px system-ui`;ctx.fillStyle='#000';ctx.strokeStyle='#fff';ctx.lineWidth=3*lw;ctx.strokeText(e.name,fx(p.x)+60*S,fy(p.y)+70*S);ctx.fillText(e.name,fx(p.x)+60*S,fy(p.y)+70*S);}continue;}
+   ctx.beginPath();ctx.arc(fx(p.x),fy(p.y),r,0,Math.PI*2);ctx.fillStyle=(e.cls==='HOST'||e.host)?'#4ad0ffcc':'#ff40ffcc';ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=lw;ctx.stroke();
+   if(lab){ctx.font=`${Math.max(10,13*lw+2)}px system-ui`;ctx.fillStyle='#000';ctx.strokeStyle='#fff';ctx.lineWidth=3*lw;ctx.strokeText(e.name,fx(p.x)+r+2,fy(p.y)+4);ctx.fillText(e.name,fx(p.x)+r+2,fy(p.y)+4);}
+  }}
+ drawGates(lw);
+ Q('st_tr').textContent=st.tr;Q('st_bu').textContent=st.bu;Q('st_bl').textContent=st.bl;Q('st_ln').textContent=st.ln;Q('st_sp').textContent=st.sp;Q('st_lot').textContent=st.lot;Q('st_wu').textContent=st.wu;Q('st_fd').textContent=st.fd;
+ Q('bands').innerHTML=rows.map(r=>`<div><span>${r[0]} <span style="color:var(--muted)">${r[1]}</span></span><span>${r[2]}</span></div>`).join('')||'<div>no bands on site</div>';
+ const h=Math.floor(t/60)+10,m=Math.floor(t%60);Q('clock').textContent=`${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;Q('t').value=t;}
+function tick(now){if(playing){const dt=(now-last)/1000;t=Math.min(750,t+dt*(+Q('spd').value)/60);if(t>=750)playing=false;}last=now;draw();requestAnimationFrame(tick);}
+Q('t').addEventListener('input',e=>{t=+e.target.value;}); Q('play').onclick=()=>{playing=!playing;Q('play').textContent=playing?'⏸ Pause':'▶ Play';}; Q('rst').onclick=()=>{t=0;};
+window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();Q('play').click();}if(e.key==='ArrowRight')t=Math.min(750,t+5);if(e.key==='ArrowLeft')t=Math.max(0,t-5);});
+// pan/zoom
+let drag=null; cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;view.x=drag.vx+(e.clientX-drag.x)*devicePixelRatio;view.y=drag.vy+(e.clientY-drag.y)*devicePixelRatio;});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const mx=(e.clientX-r.left)*devicePixelRatio,my=(e.clientY-r.top)*devicePixelRatio;const f=Math.exp(-e.deltaY*0.0015);view.x=mx-(mx-view.x)*f;view.y=my-(my-view.y)*f;view.s*=f;},{passive:false});
+let pinch=null;cv.addEventListener('touchstart',e=>{if(e.touches.length==2){pinch={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),s:view.s,x:view.x,y:view.y,cx:(e.touches[0].clientX+e.touches[1].clientX)/2,cy:(e.touches[0].clientY+e.touches[1].clientY)/2};}},{passive:true});
+cv.addEventListener('touchmove',e=>{if(pinch&&e.touches.length==2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);const f=d/pinch.d;const mx=pinch.cx*devicePixelRatio,my=pinch.cy*devicePixelRatio;view.s=pinch.s*f;view.x=mx-(mx-pinch.x)*f;view.y=my-(my-pinch.y)*f;}},{passive:true});
+cv.addEventListener('touchend',()=>pinch=null);
+img.onload=()=>{resize();requestAnimationFrame(tick);}; resize();
+</script><div id="cpy" style="position:fixed;right:8px;bottom:4px;font:10px/1.2 sans-serif;color:#fff;opacity:.55;pointer-events:none;z-index:5">© 2026 Short Guy Studios</div></body></html>

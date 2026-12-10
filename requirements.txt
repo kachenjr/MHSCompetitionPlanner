@@ -1,0 +1,11 @@
+# Python for pkg/ (data pipeline), tools/ (printouts, maps, analysis) and tests/ (browser tests).
+# Versions that ran the Nov 2026 build: pillow 13.0, numpy 2.5, opencv-python 5.0, playwright 1.63, cryptography 50.0.
+# After installing: `playwright install chromium`. The old SignUpGenius PDF exports also need poppler (pdftotext).
+pillow
+numpy
+opencv-python        # pkg/plan.py, pkg/build_plans.py, tools/analysis
+shapely              # tools/peak_parking, tools/band_map
+playwright           # PDFs and screenshots, tests/
+cryptography         # pkg/sug_roster.py (encrypted roster)
+segno                # QR codes on printouts
+numbers-parser       # SignUpGenius exports saved from Apple Numbers (pkg/sug_load.py)

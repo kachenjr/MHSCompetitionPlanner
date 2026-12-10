@@ -1,0 +1,33 @@
+from playwright.sync_api import sync_playwright
+U='http://localhost:4179/'
+def chk(c,m): print(('OK   ' if c else 'FAIL ')+m)
+with sync_playwright() as p:
+    b=p.chromium.launch(); x=b.new_context(viewport={'width':1280,'height':900}).new_page(); errs=[]; x.on('pageerror',lambda e:errs.append(str(e)))
+    x.goto(U+'?t=CONTROL&clock=10:20'); x.wait_for_timeout(1500)
+    if x.is_visible('input[aria-label="Your name"]'): x.fill('input[aria-label="Your name"]','Jarrett'); x.click('text=Continue'); x.wait_for_timeout(400)
+    bay=lambda: x.locator('svg[role="img"] text:has-text("Ballard")').first.dispatch_event('click')
+    bay(); x.wait_for_timeout(300); x.click('text=Ballard’s trucks are here'); x.wait_for_timeout(300); x.click('.spotsug'); x.wait_for_timeout(600)
+    bay(); x.wait_for_timeout(300); x.click('text=Trucks have left this bay'); x.wait_for_timeout(600)
+    chk(x.locator('svg[role="img"] text:has-text("Ballard")').count()==0,'left bay drops off the map')
+    x.click('nav.tabs >> text=Bands & people'); x.wait_for_timeout(300)
+    # bring it back via the parking-style path: open the bay from the bands table isn't possible; use Live map with showAll? use Activity undo instead
+    x.click('nav.tabs >> text=Live map'); x.wait_for_timeout(300)
+    stats=x.inner_text('.stats'); print('   stats:', stats.replace('\n',' '))
+    # Start fresh
+    x.click('nav.tabs >> text=Activity'); x.wait_for_timeout(300)
+    chk(x.is_disabled('button:has-text("Start fresh")'),'Start fresh greyed out without the passphrase')
+    x.fill('input[aria-label="Start fresh passphrase"]','reset'); chk(x.is_disabled('button:has-text("Start fresh")'),'wrong passphrase stays greyed out')
+    x.fill('input[aria-label="Start fresh passphrase"]','rufus'); x.click('button:has-text("Start fresh")'); x.wait_for_timeout(900)
+    st=x.inner_text('.stats'); print('   after reset:', st.replace('\n',' '))
+    chk('0/26' in st,'everything back to zero')
+    x.click('nav.tabs >> text=Live map'); x.wait_for_timeout(400)
+    chk(x.locator('svg[role="img"] text:has-text("Ballard")').count()>0,'Ballard bay is back (empty)')
+    bay(); x.wait_for_timeout(300); chk('Empty' in x.inner_text('.sheet'),'bay shows empty'); x.click('.sheet >> text=✕')
+    # left -> reset to empty via the bay sheet (Staff-style flow with the map's left bays hidden: test BAY_RESET from 'in')
+    bay(); x.wait_for_timeout(300); x.click('text=Ballard’s trucks are here'); x.wait_for_timeout(300); x.click('.spotsug'); x.wait_for_timeout(600)
+    bay(); x.wait_for_timeout(300); x.click('text=Reset to empty'); x.wait_for_timeout(600)
+    bay(); x.wait_for_timeout(300); chk('Empty' in x.inner_text('.sheet'),'reset to empty from trucks-in'); x.click('.sheet >> text=✕')
+    x.click('nav.tabs >> text=Activity'); x.wait_for_timeout(300)
+    x.locator('li:has-text("Started fresh") >> text=undo').first.click(); x.wait_for_timeout(800)
+    print('   after undo:', x.inner_text('.stats').replace('\n',' '))
+    print('errors', errs); b.close()

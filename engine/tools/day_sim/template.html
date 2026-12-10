@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · Day simulation</title>
+<style>
+:root { --ink:#1a1a1a; --muted:#666; --line:#ddd; --bg:#f6f6f4; --card:#fff; --accent:#1d5fd0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+.app { display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr auto; height: 100vh; }
+header { grid-column: 1 / 3; display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header h1 { font-size: 15px; margin: 0; } header .clock { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 120px; }
+.btn { border: 1px solid #bbb; background: #fff; border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+#stage { position: relative; overflow: hidden; background: #ddd; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+aside { background: var(--card); border-left: 1px solid var(--line); overflow: auto; padding: 10px 12px; font-size: 12.5px; }
+aside h2 { font-size: 13px; margin: 10px 0 4px; }
+.stat { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #eee; }
+.stat b { font-variant-numeric: tabular-nums; }
+.band { display: grid; grid-template-columns: 10px 1fr auto; gap: 6px; align-items: center; padding: 2px 0; }
+.band i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.band.gone { color: #aaa; } .band.wait { color: #999; font-style: italic; }
+.band small { color: var(--muted); }
+footer { grid-column: 1 / 3; background: var(--card); border-top: 1px solid var(--line); padding: 6px 14px 8px; }
+#tl { width: 100%; height: 78px; display: block; cursor: pointer; }
+.note { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+@media (max-width: 800px) { .app { grid-template-columns: 1fr; grid-template-rows: auto 60vh auto auto; } aside { border-left: 0; } header, footer { grid-column: 1; } }
+</style></head><body><div class="app">
+<header>
+  <h1>{{TITLE}} · day simulation</h1>
+  <span class="clock" id="clock">7:00 AM</span>
+  <button class="btn" id="play">▶ Play</button>
+  <span class="seg" id="speeds"></span>
+  <span class="seg" id="views"></span>
+  <span class="seg"><button class="btn" id="jpeak">Peak buses</button></span>
+</header>
+<div id="stage"><canvas id="cv"></canvas></div>
+<aside>
+  <h2>On site now</h2>
+  <div class="stat"><span>Bands</span><b id="sBands">0</b></div>
+  <div class="stat"><span>Trucks &amp; trailers parked</span><b id="sTrucks">0</b></div>
+  <div class="stat"><span>Buses in the bus lot</span><b id="sBus">0</b></div>
+  <div class="stat"><span>Moving</span><b id="sMove">0</b></div>
+  <div class="stat"><span>Max buses (all day)</span><b id="sMax"></b></div>
+  <h2>Bands</h2><div id="bandlist"></div>
+  <h2>How it's modeled</h2>
+  <p class="note">Trucks and buses arrive 30 min before check-in (buses ~7 min after their trucks), drop students for 5 min, then park in the bus lot at Gate E.
+  After prelims awards, non-finalists more than ~1 hour from home leave, farthest first; the top 10 and nearby bands stay through finals.
+  Bands without vehicle info are drawn as one 110 ft block (dashed); unknown bus counts are 2 (dashed). Drag to pan, scroll to zoom.</p>
+  <p class="note" id="waits"></p>
+</aside>
+<footer><canvas id="tl"></canvas></footer>
+</div>
+<script>
+const D = /*DATA*/null;
+const IMG = new Image(); IMG.src = 'data:image/jpeg;base64,IMGDATA';
+const cv = document.getElementById('cv'), cx = cv.getContext('2d'), tl = document.getElementById('tl'), tx = tl.getContext('2d');
+let T = 7 * 60, playing = false, speed = 5, view = D.views['Whole site'].slice(), dpr = window.devicePixelRatio || 1;
+const fmt = t => { t = Math.floor(t); const h = Math.floor(t / 60), m = t % 60; return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+// precompute path lengths
+for (const v of D.V) for (const s of v.segs) { let c = [0]; for (let i = 1; i < s[1].length; i++) c.push(c[i - 1] + Math.hypot(s[1][i][0] - s[1][i - 1][0], s[1][i][1] - s[1][i - 1][1])); s.cum = c; s.dur = c[c.length - 1] / s[2]; }
+function onPath(s, d) {
+  const c = s.cum, P = s[1]; if (d <= 0) return [P[0], P.length > 1 ? Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]) : 0];
+  for (let i = 1; i < P.length; i++) if (d <= c[i] || i === P.length - 1) {
+    const g = c[i] > c[i - 1] ? Math.min(1, (d - c[i - 1]) / (c[i] - c[i - 1])) : 1;
+    return [[P[i - 1][0] + (P[i][0] - P[i - 1][0]) * g, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * g], Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0])]; }
+}
+// state of a vehicle at time t: null (not on site) or [pos, heading, moving]
+function state(v, t) {
+  const S = v.segs; if (t < S[0][0]) return null;
+  for (let k = 0; k < S.length; k++) {
+    const s = S[k], end = s[0] + s.dur;
+    if (t >= s[0] && t < end) return [...onPath(s, (t - s[0]) * s[2]), true];
+    const next = S[k + 1];
+    if (next && t >= end && t < next[0]) { const p = onPath(s, s.cum[s.cum.length - 1]); return [p[0], parkHeading(v, k), false]; }
+  }
+  return null;
+}
+function parkHeading(v, k) { const s = v.segs[k], P = s[1], n = P.length; return Math.atan2(P[n - 1][1] - P[n - 2][1], P[n - 1][0] - P[n - 2][0]); }
+// view transform (site feet, y up)
+function fit() { const r = cv.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; const r2 = tl.getBoundingClientRect(); tl.width = r2.width * dpr; tl.height = r2.height * dpr; }
+function scale() { const [x0, x1, y0, y1] = view; return Math.min(cv.width / (x1 - x0), cv.height / (y0 - y1)); }
+function toS(x, y) { const k = scale(), [x0, x1, y0, y1] = view; const ox = (cv.width - (x1 - x0) * k) / 2, oy = (cv.height - (y0 - y1) * k) / 2; return [ox + (x - x0) * k, oy + (y0 - y) * k]; }
+function toW(px, py) { const k = scale(), [x0, x1, y0, y1] = view; const ox = (cv.width - (x1 - x0) * k) / 2, oy = (cv.height - (y0 - y1) * k) / 2; return [x0 + (px - ox) / k, y0 - (py - oy) / k]; }
+function poly(pts) { cx.beginPath(); pts.forEach((p, i) => { const q = toS(p[0], p[1]); i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); }); cx.closePath(); }
+function draw() {
+  const k = scale(); cx.fillStyle = '#e8e8e4'; cx.fillRect(0, 0, cv.width, cv.height);
+  const [a, b] = toS(D.view[0], D.view[2]), [c, d] = toS(D.view[1], D.view[3]); if (IMG.complete) cx.drawImage(IMG, a, b, c - a, d - b);
+  cx.lineWidth = Math.max(1, 1.2 * dpr); cx.strokeStyle = 'rgba(27,42,74,.55)'; cx.fillStyle = 'rgba(255,255,255,.28)';
+  for (const L of D.lanes) { poly(L); cx.fill(); cx.stroke(); }
+  cx.strokeStyle = 'rgba(224,123,0,.45)'; for (const bb of D.bays) { const p = toS(...bb[0]), q = toS(...bb[1]); cx.beginPath(); cx.moveTo(...p); cx.lineTo(...q); cx.stroke(); }
+  let nBus = 0, nTr = 0, nMove = 0; const here = new Set(), labels = {};
+  for (const v of D.V) {
+    const st = state(v, T); if (!st) continue; here.add(v.band);
+    const [[x, y], h, moving] = st; if (moving) nMove++; else if (v.kind === 'BUS') { if (v.where === 'Bus lot' && T >= v.park[0]) nBus++; } else if (T >= v.park[0]) nTr++;
+    const [sx, sy] = toS(x, y); const L = v.len * k, W = Math.max(v.wid * k, 2.2 * dpr);
+    cx.save(); cx.translate(sx, sy); cx.rotate(-h);
+    const col = v.kind === 'BUS' ? '#f2b705' : D.cols[D.bands[v.band].tier];
+    cx.fillStyle = col; cx.globalAlpha = (v.kind === '?' || (v.kind === 'BUS' && v.est)) ? .55 : .95;
+    cx.fillRect(-L / 2, -W / 2, L, W); cx.globalAlpha = 1; cx.lineWidth = 1 * dpr; cx.strokeStyle = v.kind === 'BUS' ? '#6b5200' : '#fff';
+    if (v.kind === '?') cx.setLineDash([4 * dpr, 3 * dpr]); cx.strokeRect(-L / 2, -W / 2, L, W); cx.setLineDash([]);
+    cx.restore();
+    if (!moving && v.kind !== 'BUS' && !labels[v.band]) labels[v.band] = [sx, sy];
+  }
+  if (k > 1.1 * dpr) { cx.font = `700 ${Math.round(Math.min(13, 4 + k * 2.5) )}px Helvetica Neue, Arial`; cx.textAlign = 'center';
+    for (const [s, [x, y]] of Object.entries(labels)) { cx.lineWidth = 3 * dpr; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.strokeText(s, x, y - 7 * dpr); cx.fillStyle = '#111'; cx.fillText(s, x, y - 7 * dpr); } }
+  document.getElementById('clock').textContent = fmt(T);
+  document.getElementById('sBands').textContent = here.size; document.getElementById('sTrucks').textContent = nTr;
+  document.getElementById('sBus').textContent = nBus; document.getElementById('sMove').textContent = nMove;
+  bandList(here); drawTL();
+}
+function bandList(here) {
+  const el = document.getElementById('bandlist'); const rows = Object.entries(D.bands).sort((a, b) => a[1].ci - b[1].ci);
+  el.innerHTML = rows.map(([s, b]) => { const st = here.has(s) ? (T >= b.leave ? 'leaving' : 'here') : (T < b.ci - 30 ? 'later' : 'gone');
+    const cls = st === 'gone' ? 'gone' : st === 'later' ? 'wait' : '';
+    const sub = st === 'later' ? `arrives ${fmt(b.ci - 30)}` : st === 'gone' ? 'left' : st === 'leaving' ? 'leaving' : `${b.where}${b.goer ? ' · leaves after prelims' : ' · stays for finals'}`;
+    return `<div class="band ${cls}"><i style="background:${D.cols[b.tier]}"></i><span>${s}${b.rank ? ' #' + b.rank : ''}<br><small>${sub}</small></span><small>${b.area}</small></div>`; }).join('');
+}
+function drawTL() {
+  const W = tl.width, H = tl.height, pad = 8 * dpr, t0 = D.T0, t1 = D.T1, X = t => pad + (t - t0) / (t1 - t0) * (W - 2 * pad);
+  tx.clearRect(0, 0, W, H); tx.font = `${10 * dpr}px Helvetica Neue, Arial`; tx.textAlign = 'center';
+  const top = 16 * dpr, bot = H - 14 * dpr, s = D.series, mx = Math.max(...s.trucks, ...s.bus, 1);
+  const line = (arr, col) => { tx.beginPath(); arr.forEach((v, i) => { const x = X(t0 + i), y = bot - (bot - top) * v / mx; i ? tx.lineTo(x, y) : tx.moveTo(x, y); }); tx.strokeStyle = col; tx.lineWidth = 2 * dpr; tx.stroke(); };
+  for (let h = 7; h <= 23; h++) { const x = X(h * 60); tx.fillStyle = '#999'; tx.fillText(((h + 11) % 12 + 1) + (h < 12 ? 'a' : 'p'), x, H - 2 * dpr); tx.fillStyle = '#eee'; tx.fillRect(x, top, 1, bot - top); }
+  for (const [t, lab] of D.events) { const x = X(t); tx.fillStyle = '#c33'; tx.fillRect(x, top - 4 * dpr, 1.5 * dpr, bot - top + 4 * dpr); tx.fillText(lab, Math.min(W - 40 * dpr, Math.max(40 * dpr, x)), 11 * dpr); }
+  line(s.trucks, '#1b2a4a'); line(s.bus, '#e0a800');
+  tx.textAlign = 'left'; tx.fillStyle = '#1b2a4a'; tx.fillText('trucks & trailers parked', pad + 4, top + 12 * dpr); tx.fillStyle = '#b38600'; tx.fillText('buses in the bus lot', pad + 4, top + 24 * dpr);
+  const x = X(T); tx.fillStyle = '#111'; tx.fillRect(x - dpr, top - 6 * dpr, 2 * dpr, bot - top + 8 * dpr);
+}
+// controls
+const speeds = [[1, '1 min/s'], [5, '5 min/s'], [15, '15 min/s'], [30, '30 min/s']];
+document.getElementById('speeds').innerHTML = speeds.map(([v, l]) => `<button class="btn${v === speed ? ' on' : ''}" data-s="${v}">${l}</button>`).join('');
+document.getElementById('speeds').onclick = e => { const b = e.target.closest('button'); if (!b) return; speed = +b.dataset.s; [...e.currentTarget.children].forEach(c => c.classList.toggle('on', c === b)); };
+document.getElementById('views').innerHTML = Object.keys(D.views).map((n, i) => `<button class="btn${i ? '' : ' on'}" data-v="${n}">${n}</button>`).join('');
+document.getElementById('views').onclick = e => { const b = e.target.closest('button'); if (!b) return; view = D.views[b.dataset.v].slice(); [...e.currentTarget.children].forEach(c => c.classList.toggle('on', c === b)); draw(); };
+const pb = document.getElementById('play'); pb.onclick = () => { playing = !playing; pb.textContent = playing ? '❚❚ Pause' : '▶ Play'; last = performance.now(); if (playing) requestAnimationFrame(tick); };
+document.getElementById('jpeak').onclick = () => { T = D.maxbus[1] + 1; draw(); };
+document.getElementById('sMax').textContent = `${D.maxbus[0]} (${fmt(D.maxbus[1])}–${fmt(D.maxbus[2])})`;
+document.getElementById('waits').textContent = D.waits.length ? 'Waits to leave: ' + D.waits.map(([a, b, d]) => `${a} waits ~${d} min for ${b} (in front of it)`).join('; ') + '.' : '';
+let last = 0; function tick(now) { if (!playing) return; T += (now - last) / 1000 * speed; last = now; if (T >= D.T1) { T = D.T1; playing = false; pb.textContent = '▶ Play'; } draw(); if (playing) requestAnimationFrame(tick); }
+function seek(e) { const r = tl.getBoundingClientRect(), pad = 8, f = (e.clientX - r.left - pad) / (r.width - 2 * pad); T = Math.max(D.T0, Math.min(D.T1, D.T0 + f * (D.T1 - D.T0))); draw(); }
+let dragTL = false; tl.onpointerdown = e => { dragTL = true; seek(e); }; window.addEventListener('pointerup', () => dragTL = false); tl.onpointermove = e => { if (dragTL) seek(e); };
+// pan & zoom
+let pan = null;
+cv.onpointerdown = e => { pan = [e.clientX, e.clientY, view.slice()]; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => { if (!pan) return; const k = scale() / dpr, dx = (e.clientX - pan[0]) / k, dy = (e.clientY - pan[1]) / k; const v = pan[2]; view = [v[0] - dx, v[1] - dx, v[2] + dy, v[3] + dy]; draw(); };
+cv.onpointerup = () => pan = null;
+cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); const [wx, wy] = toW((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr); const f = Math.exp(e.deltaY * 0.0015);
+  view = [wx + (view[0] - wx) * f, wx + (view[1] - wx) * f, wy + (view[2] - wy) * f, wy + (view[3] - wy) * f]; draw(); }, { passive: false });
+window.addEventListener('resize', () => { fit(); draw(); });
+IMG.onload = () => draw(); fit(); draw();
+const q = new URLSearchParams(location.search); if (q.get('t')) { const [h, m] = q.get('t').split(':').map(Number); T = h * 60 + m; draw(); }
+if (q.get('view') && D.views[q.get('view')]) { view = D.views[q.get('view')].slice(); [...document.getElementById('views').children].forEach(c => c.classList.toggle('on', c.dataset.v === q.get('view'))); draw(); }
+</script><div id="cpy" style="position:fixed;right:8px;bottom:4px;font:10px/1.2 sans-serif;color:#fff;opacity:.55;pointer-events:none;z-index:5">© 2026 Short Guy Studios</div></body></html>

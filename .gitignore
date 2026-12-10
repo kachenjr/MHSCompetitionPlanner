@@ -1,0 +1,36 @@
+# MHSCompetitions: engine + Miamisburg school base + one folder per event
+.DS_Store
+.idea/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+.venv/
+
+# which event the engine is pointed at (npm run event <id>): a local link, never committed
+engine/current-event
+
+# engine builds
+engine/site/node_modules/
+engine/site/dist/
+engine/site/.amplify/
+engine/site/.npm/
+engine/internal/node_modules
+engine/internal/dist/
+engine/internal/.npm/
+engine/site/public/amplify_outputs.json
+amplify_outputs.json
+engine/tests/shots/
+
+# private per event: crew-code word, token sheets, QR sheets, scratch outputs (never in git)
+events/*/tokens/
+events/*/out/_scratch/
+events/*/out/school_maps/
+# SignUpGenius exports have everyone's email; printouts with full names are made locally and handed over
+*.sug.csv
+*SignUp*.pdf
+events/*/printouts/private/
+
+# working screenshots and scratch notes
+Claude outputs/
+notes/
+/*.tgz

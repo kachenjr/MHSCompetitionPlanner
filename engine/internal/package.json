@@ -1,0 +1,17 @@
+{
+  "name": "invitational-internal",
+  "private": true,
+  "author": "Short Guy Studios",
+  "license": "UNLICENSED",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Internal site (staff, guides, Control, volunteer crew pages). Uses ../site for shared code, data and packages.",
+  "scripts": {
+    "link": "test -e node_modules || ln -s ../site/node_modules node_modules",
+    "predev": "npm run link",
+    "prebuild": "npm run link",
+    "dev": "vite --port 5174",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview --port 4180"
+  }
+}

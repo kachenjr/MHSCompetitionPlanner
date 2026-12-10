@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Setup crew: tables, signs, cones</name>
+<description>Move any pin to where it should go and send this file back; the task id (T1, S6, ...) is the start of each name.</description>
+<Style id="table"><IconStyle><color>ff008cff</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle><LabelStyle><scale>0.9</scale></LabelStyle></Style>
+<Style id="sign"><IconStyle><color>ffff8c1e</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle><LabelStyle><scale>0.9</scale></LabelStyle></Style>
+<Style id="cone"><IconStyle><color>ff00a5ff</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle><LabelStyle><scale>0.9</scale></LabelStyle></Style>
+<Style id="other"><IconStyle><color>ff8a8a8a</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle><LabelStyle><scale>0.9</scale></LabelStyle></Style>
+<Folder><name>Tables and canopy</name>
+<Placemark><name>T1 Volunteer check-in: table and canopy</name><styleUrl>#table</styleUrl><Point><coordinates>-84.2580129,39.6271590,0</coordinates></Point></Placemark>
+<Placemark><name>T2 Director check-in, Lots A/B: table</name><styleUrl>#table</styleUrl><Point><coordinates>-84.2604090,39.6281430,0</coordinates></Point></Placemark>
+<Placemark><name>T3 Director check-in, Lot C: table</name><styleUrl>#table</styleUrl><Point><coordinates>-84.2565874,39.6276689,0</coordinates></Point></Placemark>
+<Placemark><name>T4 Water tables</name><styleUrl>#table</styleUrl><Point><coordinates>-84.2579063,39.6269991,0</coordinates></Point></Placemark>
+<Placemark><name>T5 Fan Favorite and Bake Sale tables</name><styleUrl>#table</styleUrl><Point><coordinates>-84.2592074,39.6265305,0</coordinates></Point></Placemark>
+<Placemark><name>T6 Split the Pot table</name><styleUrl>#table</styleUrl><Point><coordinates>-84.2589905,39.6265029,0</coordinates></Point></Placemark>
+<Placemark><name>T7 Trophy table</name><styleUrl>#table</styleUrl><Point><coordinates>-84.2586670,39.6261032,0</coordinates></Point></Placemark>
+<Placemark><name>T8 T-shirt vendor (NWD Ink): tables</name><styleUrl>#table</styleUrl><Point><coordinates>-84.2591932,39.6267234,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>A-frame signs</name>
+<Placemark><name>S1 TRUCKS &amp; BUSES A &amp; B</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2605512,39.6285703,0</coordinates></Point></Placemark>
+<Placemark><name>S2 TRUCKS &amp; BUSES C</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2566336,39.6286144,0</coordinates></Point></Placemark>
+<Placemark><name>S3 SPECTATOR PARKING</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2593354,39.6285813,0</coordinates></Point></Placemark>
+<Placemark><name>S4 BUS PARKING</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2557520,39.6241213,0</coordinates></Point></Placemark>
+<Placemark><name>S5 NO ENTRY / EXIT ONLY</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2555102,39.6269495,0</coordinates></Point></Placemark>
+<Placemark><name>S6 DO NOT ENTER (1 of 3)</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2586670,39.6270073,0</coordinates></Point></Placemark>
+<Placemark><name>S7 DO NOT ENTER (2 of 3)</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2594136,39.6280355,0</coordinates></Point></Placemark>
+<Placemark><name>S8 DO NOT ENTER (3 of 3)</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2579347,39.6285703,0</coordinates></Point></Placemark>
+<Placemark><name>S9 WARM UP A</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2588625,39.6282891,0</coordinates></Point></Placemark>
+<Placemark><name>S10 WARM UP B</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2584537,39.6283994,0</coordinates></Point></Placemark>
+<Placemark><name>S11 WARM UP C</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2570780,39.6283966,0</coordinates></Point></Placemark>
+<Placemark><name>S12 VOLUNTEER CHECK IN</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2580129,39.6271590,0</coordinates></Point></Placemark>
+<Placemark><name>S13 DIRECTOR CHECK IN (Lots A/B)</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2604090,39.6281430,0</coordinates></Point></Placemark>
+<Placemark><name>S14 DIRECTOR CHECK IN (Lot C)</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2565874,39.6276689,0</coordinates></Point></Placemark>
+<Placemark><name>S15 DIRECTOR HOSPITALITY (arrows)</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2578281,39.6274511,0</coordinates></Point></Placemark>
+<Placemark><name>S16 ADMISSIONS</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2592216,39.6267841,0</coordinates></Point></Placemark>
+<Placemark><name>S17 BAKE SALE &amp; FAN FAVORITE (arrows)</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2591932,39.6266352,0</coordinates></Point></Placemark>
+<Placemark><name>S18 LOT FULL / STREET PARKING ONLY</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2592287,39.6285317,0</coordinates></Point></Placemark>
+<Placemark><name>S19 OVERFLOW PARKING (1 of 2)</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2558231,39.6242095,0</coordinates></Point></Placemark>
+<Placemark><name>S20 OVERFLOW PARKING (2 of 2)</name><styleUrl>#sign</styleUrl><Point><coordinates>-84.2561786,39.6242508,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>Cones and barricades</name>
+<Placemark><name>C1 Barricades back in place at the road</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2593354,39.6285372,0</coordinates></Point></Placemark>
+<Placemark><name>C2 Block off Lot A (trucks only)</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2604872,39.6283718,0</coordinates></Point></Placemark>
+<Placemark><name>C3 Block off Lot C (trucks only)</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2566194,39.6284270,0</coordinates></Point></Placemark>
+<Placemark><name>C4 Band Alley barricade</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2556453,39.6269715,0</coordinates></Point></Placemark>
+<Placemark><name>C5 Late-show entrance closed until 5:31</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2593922,39.6284270,0</coordinates></Point></Placemark>
+<Placemark><name>C6 Cone line between the trucks and the spectators (Lot B)</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2599610,39.6277681,0</coordinates></Point></Placemark>
+<Placemark><name>C7 EXIT ONLY wedge (Lot B east end)</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2594598,39.6279501,0</coordinates></Point></Placemark>
+<Placemark><name>C8 Student crossing cones</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2593638,39.6280796,0</coordinates></Point></Placemark>
+<Placemark><name>C9 Lot A lane 4 strip (Fairborn and Lebanon)</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2602668,39.6282891,0</coordinates></Point></Placemark>
+<Placemark><name>C10 Stadium entrance ropes</name><styleUrl>#cone</styleUrl><Point><coordinates>-84.2588448,39.6263237,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>Everything else</name>
+<Placemark><name>O1 Water for the bands</name><styleUrl>#other</styleUrl><Point><coordinates>-84.2579063,39.6269991,0</coordinates></Point></Placemark>
+<Placemark><name>O2 Field extension cord and yard markers</name><styleUrl>#other</styleUrl><Point><coordinates>-84.2584182,39.6261115,0</coordinates></Point></Placemark>
+<Placemark><name>O3 Volunteer QR signs</name><styleUrl>#other</styleUrl><Point><coordinates>-84.2580129,39.6271590,0</coordinates></Point></Placemark>
+</Folder>
+</Document></kml>
