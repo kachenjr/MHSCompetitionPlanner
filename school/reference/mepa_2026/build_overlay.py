@@ -118,20 +118,34 @@ def clean_floorplan(page, flow, Hfp, ppf=4):
             cq['center'][1] + cq['axes'][0] * math.cos(t) * math.sin(a) + cq['axes'][1] * math.sin(t) * math.cos(a))
            for t in np.linspace(0, 2 * math.pi, 48)]
     d.polygon(C(ell), fill=(155, 63, 168, 60), outline=(155, 63, 168, 255), width=4)
+    T = np.array([[ppf, 0, -(100 + xmin) * ppf], [0, ppf, (ymax - 420) * ppf], [0, 0, 1]]) @ Hfp
+    # hallway and room walls: the plan's dark linework, minus its text (OCR'd word boxes keep only vertical wall runs),
+    # inside the building but not inside the show zones (those are redrawn)
+    hsv = cv2.cvtColor(page, cv2.COLOR_BGR2HSV); g = cv2.cvtColor(page, cv2.COLOR_BGR2GRAY)
+    wall = ((g < 160) & (hsv[..., 1] < 70)).astype(np.uint8)
+    vert = cv2.morphologyEx(wall, cv2.MORPH_OPEN, np.ones((31, 1), np.uint8))
+    for x0, y0, x1, y1 in FP['erase_text']: wall[y0:y1, x0:x1] = vert[y0:y1, x0:x1]
+    for x0, y0, x1, y1 in FP['mask_text']: wall[y0:y1, x0:x1] = 0
+    bm = np.zeros(g.shape, np.uint8); cv2.fillPoly(bm, [np.int32(FP['outline'])], 1); wall &= cv2.dilate(bm, np.ones((9, 9), np.uint8))
+    for z in FP['zones'].values():
+        zm = np.zeros(g.shape, np.uint8); cv2.fillPoly(zm, [np.int32(z['poly'])], 1); wall[cv2.erode(zm, np.ones((15, 15), np.uint8)) > 0] = 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats(wall, connectivity=8)
+    ok = np.zeros(n, bool); ok[1:] = (np.maximum(st[1:, 2], st[1:, 3]) >= 45) & (st[1:, cv2.CC_STAT_AREA] >= 80)
+    wa = cv2.warpPerspective(ok[lab].astype(np.uint8) * 255, T, (W, Hh), flags=cv2.INTER_LINEAR)
+    im = Image.alpha_composite(im, Image.fromarray(np.dstack([np.full((Hh, W, 3), 105, np.uint8), wa]), 'RGBA')); d = ImageDraw.Draw(im)
     # last year's routes: the small saturated marks (dashes, small arrows) on the page; boxes, big arrows, logos and text are left out
     hsv = cv2.cvtColor(page, cv2.COLOR_BGR2HSV)
     sat = ((hsv[..., 1] > 80) & (hsv[..., 2] > 45)).astype(np.uint8)
     for x0, y0, x1, y1 in FP['mask_text']: sat[y0:y1, x0:x1] = 0
     for z in FP['zones'].values():  # what's left of last year's label boxes; the zones are redrawn
         zm = np.zeros(sat.shape, np.uint8); cv2.fillPoly(zm, [np.int32(z['poly'])], 1); sat[cv2.dilate(zm, np.ones((41, 41), np.uint8)) > 0] = 0
-    (cx, cy), (ax, ay) = cq['center'], cq['axes']; sat[int(cy - ay - 40):int(cy + ay + 30), int(cx - ax - 20):int(cx + ax + 20)] = 0
+    (cx, cy), (ax, ay) = cq['center'], cq['axes']; sat[int(cy - ay - 40):int(cy + ay + 85), int(cx - ax - 20):int(cx + ax + 20)] = 0
     n, lab, st, _ = cv2.connectedComponentsWithStats(sat, connectivity=8)
     ok = np.zeros(n, bool); ok[1:] = (st[1:, cv2.CC_STAT_AREA] < 900) & (np.maximum(st[1:, 2], st[1:, 3]) < 70) & (st[1:, cv2.CC_STAT_AREA] > 45)
     inside = np.zeros(sat.shape, np.uint8); cv2.fillPoly(inside, [np.int32(FP['outline'])], 1)
     inside = cv2.dilate(inside, np.ones((61, 61), np.uint8))
     rmask = (ok[lab] & (inside > 0)).astype(np.uint8) * 255
     rmask = cv2.dilate(rmask, np.ones((2, 2), np.uint8))
-    T = np.array([[ppf, 0, -(100 + xmin) * ppf], [0, ppf, (ymax - 420) * ppf], [0, 0, 1]]) @ Hfp
     rgb = cv2.warpPerspective(page, T, (W, Hh), flags=cv2.INTER_LINEAR)
     al = cv2.warpPerspective(rmask, T, (W, Hh), flags=cv2.INTER_LINEAR)
     routes = Image.fromarray(np.dstack([rgb[..., ::-1], al]), 'RGBA')
