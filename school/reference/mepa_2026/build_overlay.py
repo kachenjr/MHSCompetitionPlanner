@@ -113,11 +113,7 @@ def clean_floorplan(page, flow, Hfp, ppf=4):
     for k, z in FP['zones'].items():
         if z.get('winds_only') and flow != 'winds': continue
         d.polygon(C(z['poly']), fill=hexrgb(z.get('fill_' + flow, z['fill']), 215))
-    cq = FP['critique']; a = math.radians(cq['angle'])
-    ell = [(cq['center'][0] + cq['axes'][0] * math.cos(t) * math.cos(a) - cq['axes'][1] * math.sin(t) * math.sin(a),
-            cq['center'][1] + cq['axes'][0] * math.cos(t) * math.sin(a) + cq['axes'][1] * math.sin(t) * math.cos(a))
-           for t in np.linspace(0, 2 * math.pi, 48)]
-    d.polygon(C(ell), fill=(155, 63, 168, 60), outline=(155, 63, 168, 255), width=4)
+    d.polygon(C(FP['critique']['poly']), fill=(155, 63, 168, 70), outline=(155, 63, 168, 255), width=4)
     T = np.array([[ppf, 0, -(100 + xmin) * ppf], [0, ppf, (ymax - 420) * ppf], [0, 0, 1]]) @ Hfp
     # hallway and room walls: the plan's dark linework, minus its text (OCR'd word boxes keep only vertical wall runs),
     # inside the building but not inside the show zones (those are redrawn)

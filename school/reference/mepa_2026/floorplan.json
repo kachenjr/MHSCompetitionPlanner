@@ -446,9 +446,14 @@
   }
  },
  "critique": {
-  "center": [1380, 450],
-  "axes": [92, 58],
-  "angle": 20
+  "poly": [
+   [1297, 400],
+   [1365, 328],
+   [1462, 438],
+   [1462, 505],
+   [1297, 552]
+  ],
+  "note": "Jarrett, Dec 15: the room is triangle-ish; its right wall mirrors the wall by 216 on the other side"
  },
  "labels": {
   "both": [
@@ -476,8 +481,8 @@
    [
     "Critique",
     "",
-    1380,
-    450,
+    1375,
+    465,
     0.75
    ],
    [
