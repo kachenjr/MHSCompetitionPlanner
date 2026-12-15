@@ -88,62 +88,152 @@ def floorplan_alpha(img):
         a[y0:y1, x0:x1] = 0
     return a
 
+# --- the clean floor plan ------------------------------------------------------------------------------------------
+FONT_DIRS = ['/System/Library/Fonts/Supplemental', '/Library/Fonts', '/usr/share/fonts/truetype/dejavu']
+def font(size, bold=False):
+    from PIL import ImageFont
+    for d in FONT_DIRS:
+        for n in (['Arial Bold.ttf', 'DejaVuSans-Bold.ttf'] if bold else ['Arial.ttf', 'DejaVuSans.ttf']):
+            if os.path.exists(os.path.join(d, n)): return ImageFont.truetype(os.path.join(d, n), size)
+    return ImageFont.load_default(size)
+
+def hexrgb(h, a=255): return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), a)
+
+def clean_floorplan(page, flow, Hfp, ppf=4):
+    """Last year's indoor map, redrawn: building outline, show zones, last year's routes, doors, room numbers. North-up, site feet."""
+    from PIL import Image, ImageDraw
+    FP = json.load(open(os.path.join(HERE, 'floorplan.json')))
+    ol = to_ft(Hfp, FP['outline']); m = 20
+    xmin, xmax = min(p[0] for p in ol) - m, max(p[0] for p in ol) + m
+    ymin, ymax = min(p[1] for p in ol) - m, max(p[1] for p in ol) + m
+    W, Hh = int((xmax - xmin) * ppf), int((ymax - ymin) * ppf)
+    C = lambda pts: [((x - xmin) * ppf, (ymax - y) * ppf) for x, y in to_ft(Hfp, pts)]
+    im = Image.new('RGBA', (W, Hh), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.polygon(C(FP['outline']), fill=(250, 248, 242, 235), outline=(80, 80, 80, 255), width=5)
+    for k, z in FP['zones'].items():
+        if z.get('winds_only') and flow != 'winds': continue
+        d.polygon(C(z['poly']), fill=hexrgb(z.get('fill_' + flow, z['fill']), 215))
+    cq = FP['critique']; a = math.radians(cq['angle'])
+    ell = [(cq['center'][0] + cq['axes'][0] * math.cos(t) * math.cos(a) - cq['axes'][1] * math.sin(t) * math.sin(a),
+            cq['center'][1] + cq['axes'][0] * math.cos(t) * math.sin(a) + cq['axes'][1] * math.sin(t) * math.cos(a))
+           for t in np.linspace(0, 2 * math.pi, 48)]
+    d.polygon(C(ell), fill=(155, 63, 168, 60), outline=(155, 63, 168, 255), width=4)
+    # last year's routes: the small saturated marks (dashes, small arrows) on the page; boxes, big arrows, logos and text are left out
+    hsv = cv2.cvtColor(page, cv2.COLOR_BGR2HSV)
+    sat = ((hsv[..., 1] > 80) & (hsv[..., 2] > 45)).astype(np.uint8)
+    for x0, y0, x1, y1 in FP['mask_text']: sat[y0:y1, x0:x1] = 0
+    for z in FP['zones'].values():  # what's left of last year's label boxes; the zones are redrawn
+        zm = np.zeros(sat.shape, np.uint8); cv2.fillPoly(zm, [np.int32(z['poly'])], 1); sat[cv2.dilate(zm, np.ones((41, 41), np.uint8)) > 0] = 0
+    (cx, cy), (ax, ay) = cq['center'], cq['axes']; sat[int(cy - ay - 40):int(cy + ay + 30), int(cx - ax - 20):int(cx + ax + 20)] = 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats(sat, connectivity=8)
+    ok = np.zeros(n, bool); ok[1:] = (st[1:, cv2.CC_STAT_AREA] < 900) & (np.maximum(st[1:, 2], st[1:, 3]) < 70) & (st[1:, cv2.CC_STAT_AREA] > 45)
+    inside = np.zeros(sat.shape, np.uint8); cv2.fillPoly(inside, [np.int32(FP['outline'])], 1)
+    inside = cv2.dilate(inside, np.ones((61, 61), np.uint8))
+    rmask = (ok[lab] & (inside > 0)).astype(np.uint8) * 255
+    rmask = cv2.dilate(rmask, np.ones((2, 2), np.uint8))
+    T = np.array([[ppf, 0, -(100 + xmin) * ppf], [0, ppf, (ymax - 420) * ppf], [0, 0, 1]]) @ Hfp
+    rgb = cv2.warpPerspective(page, T, (W, Hh), flags=cv2.INTER_LINEAR)
+    al = cv2.warpPerspective(rmask, T, (W, Hh), flags=cv2.INTER_LINEAR)
+    routes = Image.fromarray(np.dstack([rgb[..., ::-1], al]), 'RGBA')
+    im = Image.alpha_composite(im, routes); d = ImageDraw.Draw(im)
+    fr = font(int(6 * ppf))
+    for r in FP['rooms']:
+        (x, y), = C([r['at']]); d.text((x, y), r['n'], font=fr, fill=(70, 70, 70, 255), anchor='mm')
+    for t1, t2, x, y, sc in FP['labels']['both'] + FP['labels'][flow]:
+        (cx, cy), = C([(x, y)]); f1 = font(int(11 * ppf * sc), True); f2 = font(int(9 * ppf * sc), True)
+        if t2:
+            d.text((cx, cy - 5 * ppf * sc), t1, font=f1, fill=(25, 25, 25, 255), anchor='mm', stroke_width=3, stroke_fill=(255, 255, 255, 200))
+            d.text((cx, cy + 6 * ppf * sc), t2, font=f2, fill=(25, 25, 25, 255), anchor='mm', stroke_width=3, stroke_fill=(255, 255, 255, 200))
+        else:
+            d.text((cx, cy), t1, font=f1, fill=(25, 25, 25, 255), anchor='mm', stroke_width=3, stroke_fill=(255, 255, 255, 200))
+    fd = font(int(7 * ppf), True)
+    for dr in FP['doors']:
+        (x, y), = C([dr['at']]); dx, dy = dr['dir']; L = math.hypot(dx, dy); dx, dy = dx / L, dy / L  # page px: y down, same as canvas
+        L = 14 * ppf; tail = (x - dx * L, y - dy * L)
+        d.line([tail, (x, y)], fill=(245, 130, 0, 255), width=int(2.2 * ppf))
+        px, py = -dy, dx; hw = 4 * ppf
+        d.polygon([(x + dx * 3 * ppf, y + dy * 3 * ppf), (x - dx * hw + px * hw, y - dy * hw + py * hw), (x - dx * hw - px * hw, y - dy * hw - py * hw)], fill=(245, 130, 0, 255))
+        if not dr['name'].startswith('Gym'):
+            d.text((tail[0] - dx * 4 * ppf, tail[1] - dy * 4 * ppf), dr['name'], font=fd, fill=(200, 90, 0, 255),
+                   anchor='mm', stroke_width=4, stroke_fill=(255, 255, 255, 230))
+    return cv2.cvtColor(np.array(im), cv2.COLOR_RGBA2BGRA), (xmin, xmax, ymin, ymax)
+
 # --- the MEPA layer, in site feet --------------------------------------------------------------------------------
-GATE_D = (1491, -236)   # S. Gebhart Church Rd. gate ("Gate D" in the marching KML)
-GATE_C = (1172, 374)    # Belvo gate east of the spectator entrance ("Gate C")
+# Jarrett, Dec 14: use our Gate A-E names (we have signs for them, ours or football's).
+GATE = {'A': (70, 356), 'B': (412, 363), 'C': (1172, 374), 'D': (1491, -236), 'E': (1410, -1268)}
+BELVO_Y, GEBHART_X = 395, 1546   # road center lines in site feet (Belvo Rd. along the top, S. Gebhart Church Rd. on the right)
 
 def mepa_features(Hp2, Hfp):
     k = 300 / 110  # page-2 points were read off a 110 dpi render
     p2 = lambda pts: to_ft(Hp2, [(x * k, y * k) for x, y in pts])
     fp = lambda pts: to_ft(Hfp, pts)
+    n9 = json.load(open(os.path.join(KML_DIR, 'kml_n9.json')))
     F = []  # (folder, name, kind, coords, style, description)
     add = lambda *a: F.append(a)
-    D = 'Equipment entrance (MEPA)'
-    add(D, 'EQUIPMENT ENTRANCE - S. Gebhart Church Rd. gate (Gate D)', 'point', [GATE_D], 'entrance',
-        'The extra entrance for MEPA: equipment trucks, trailers and prop vehicles come in here from S. Gebhart Church Rd. '
-        'NO BUSES in. Buses leave by this gate after unloading (Bus Exit), so it is in for trucks, out for buses. '
-        '2026: a staffer with barricades and an "Equipment Entrance" sign; "Equipment Only, NO BUSES" sign at the gate.')
-    add(D, 'Equipment entrance gate line', 'line', [(1492.3, -220.1), (1489.4, -251.9)], 'entranceLine', 'Same gate as "Gate D" in the marching plan.')
-    add(D, 'Truck route in: Gebhart gate to Truck Unload', 'line',
-        [GATE_D, (1440, -240), (1380, -228), (1300, -200), (1220, -178)] + p2([(1080, 238), (1010, 238), (900, 218), (800, 218)]),
-        'truck', 'From the 2026 map (blue "Truck Entry" and "Truck Unload" arrows): down S. Gebhart Church Rd., in at the gate, then left along the drive below the school.')
-    add(D, 'Truck Unload lane', 'line', p2([(1010, 238), (900, 218), (800, 218), (700, 228), (590, 250)]), 'truck',
-        'Blue "Truck Unload" lane on the 2026 truck detail. Equipment goes in the Prop/Equipment Entrance (up arrow).')
-    add(D, 'Truck Re-Load lane', 'line', p2([(548, 268), (440, 288), (330, 305), (232, 325)]), 'truck',
-        'Blue "Truck Re-Load" lane, outside the Prop/Equipment/Tarp Exit by the band room.')
-    add(D, 'Truck egress lane (keep clear)', 'line', p2([(1080, 290), (900, 260), (700, 262), (560, 300), (400, 335), (190, 355)]),
-        'egress', 'Orange hatched "Egress" lane beside the unload/reload lanes: trucks leave to the left, past the gym. '
-        '2026 map shows the trucks heading left from here (Truck Re-load arrow); which gate they leave by isn\'t marked.')
-    add(D, 'Semi truck parking', 'poly', p2([(18, 335), (178, 335), (178, 362), (18, 362), (18, 335)]), 'semi', '2026: one semi spot at the left end of the egress lane.')
-    add(D, 'Truck Area post (staff + cone + "Equip. Drop Off" sign)', 'point', p2([(815, 225)]), 'post', '2026 staffing map: one person at the truck area.')
+    G = 'Gates (MEPA)'
+    add(G, 'Gate D - EQUIPMENT ENTRANCE (S. Gebhart Church Rd.)', 'point', [GATE['D']], 'entrance',
+        'The extra entrance for MEPA. Equipment in: each group usually brings one box truck or one pickup with an enclosed trailer. '
+        'Buses OUT after drop-off. No buses in. So Gate D carries trucks in and buses out at the same time: staff it. '
+        '2026: a staffer with barricades and an "Equipment Entrance" sign, plus "Equipment Only, NO BUSES".')
+    add(G, 'Gate D line', 'line', [(1492.3, -220.1), (1489.4, -251.9)], 'entranceLine', '')
+    add(G, 'Gate C - BUS ENTRANCE (Belvo Rd.)', 'point', [GATE['C']], 'bus',
+        'Every bus comes in here, drops performers at the Performer Entrance, and leaves by Gate D. 2026: staffer, barricade, "Bus Entrance" sign.')
+    add(G, 'Gate A - bus parking', 'point', [GATE['A']], 'bus',
+        'Buses that stay come back in here (from Gate D: S. Gebhart Church Rd. up to Belvo Rd., left to Gate A) and park in Lot A. '
+        'On the 2026 map this was a spectator drive and the front lot was "Bus Overflow".')
+    add(G, 'Gate B - spectators', 'point', [GATE['B']], 'spectator', 'Spectator parking, Lots A/B (2026 map: "Spectator").')
 
-    B = 'Buses and spectators (MEPA)'
-    add(B, 'BUS ENTRANCE - Belvo gate (Gate C)', 'point', [GATE_C], 'bus',
-        '2026: buses come in from Belvo Rd. at the gate right of the spectator entrances. Staffer with barricade and "Bus Entrance" sign.')
-    add(B, 'Bus route: Belvo gate, drop off, park, out the Gebhart gate', 'line',
+    D = 'Equipment: Gate D, unload, re-load (MEPA)'
+    add(D, 'Truck route in: Gate D to Truck Unload', 'line',
+        [GATE['D'], (1440, -240), (1380, -228), (1300, -200), (1220, -178)] + p2([(1080, 238), (1010, 238), (900, 218), (800, 218)]),
+        'truck', 'In at Gate D, then left along the drive below the school to the Truck Unload lane (2026 map).')
+    add(D, 'Truck Unload lane', 'line', p2([(1010, 238), (900, 218), (800, 218), (700, 228), (590, 250)]), 'truck',
+        'Equipment goes in the Prop/Equipment Entrance (2026 truck detail).')
+    add(D, 'Truck Re-Load lane', 'line', p2([(548, 268), (440, 288), (330, 305), (232, 325)]), 'truck',
+        'Outside the Prop/Equipment/Tarp Exit by the band room (2026 truck detail).')
+    add(D, 'Truck egress lane (keep clear)', 'line', p2([(1080, 290), (900, 260), (700, 262), (560, 300), (400, 335), (190, 355)]),
+        'egress', 'Orange hatched "Egress" lane beside the unload/re-load lanes (2026). Where trucks wait between unload and re-load, '
+                  'and which gate they leave by, isn\'t on the 2026 map: to decide.')
+    add(D, 'Semi truck parking', 'poly', p2([(18, 335), (178, 335), (178, 362), (18, 362), (18, 335)]), 'semi', '2026: one semi spot.')
+    add(D, 'Truck Area post (staff + cone + "Equip. Drop Off" sign)', 'point', p2([(815, 225)]), 'post', '2026: one person. MEPA asks for 2-3 at the loading dock.')
+    for i in range(1, 13):
+        add(D, f'Lot C stall {i}', 'poly', n9[f'Bus Lane {i}'], 'stall', '')
+    add(D, 'Lot C: 12 painted stalls', 'point', [(1365, 0)], 'stall',
+        'The marching KML\'s 12 stalls (~82 ft x 14 ft). Each holds one bus, OR one pickup + trailer, OR two box trucks nose to tail. '
+        'Not enough for every group\'s bus and truck; the 2026 plan to park buses here is out.')
+
+    B = 'Buses (MEPA)'
+    add(B, 'Bus route: Gate C, drop off, out Gate D', 'line',
         [(1169.8, 393.9), (1176.4, 299.8), (1282.6, 261.4), (1338.1, 214.8), (1352.3, 162.9), (1287.4, 39.7),
-         (1347.9, -180.1), (1358.4, -220.4), GATE_D], 'bus',
-        'Same drive as the marching "Lot C Bus Drop Off Path". 2026: "Bus Unload & Parking" in the lot right of the school, "Bus Exit" to S. Gebhart Church Rd.')
-    add(B, 'Bus Unload & Parking (lot right of the school)', 'point', [(1400, -60)], 'bus', '2026 map label.')
-    add(B, 'Bus Overflow parking (front lot)', 'point', [(215, 300)], 'bus', '2026 map: overflow buses in the upper-left front lot; "Bus Overflow Parking" sign at the far-left Belvo drive.')
-    add(B, 'Spectator entrance - far-left Belvo drive (Gate A)', 'point', [(70, 356)], 'spectator', '2026 map: "Spectator" arrow. In the marching plan this is the bus/truck gate.')
-    add(B, 'Spectator entrance - Belvo drive (Gate B)', 'point', [(412, 363)], 'spectator', '2026 map: "Spectator" arrow.')
-    add(B, 'Spectator parking (Lots A/B)', 'point', [(250, 60)], 'spectator', '')
+         (1347.9, -180.1), (1358.4, -220.4), GATE['D']], 'bus',
+        'Every bus: in Gate C, drop performers at the Performer Entrance, out Gate D. Same drive as the marching "Lot C Bus Drop Off Path".')
+    add(B, 'Bus drop-off at the Performer Entrance', 'point', fp([(2420, 860)]), 'bus', 'Drop off and keep moving; no parking on this drive.')
+    add(B, 'Buses that stay: Gate D around to Gate A', 'line',
+        [GATE['D'], (GEBHART_X, -238), (GEBHART_X, BELVO_Y), (GATE['A'][0], BELVO_Y), GATE['A'], (69, 300)], 'busPark',
+        'Out Gate D, up S. Gebhart Church Rd., left on Belvo Rd., in at Gate A, park in Lot A. On public roads, so no staff needed '
+        'on the way, but it puts every staying bus through the Belvo/Gebhart light.')
+    add(B, 'Bus parking: Lot A', 'point', [(215, 290)], 'bus',
+        'Front lot inside Gate A (2026 "Bus Overflow"). Marching lanes: about 213 ft each, 6 lanes, so roughly 25-30 buses single file. '
+        'At pick-up, buses may come back through Gate C to the drop-off (2026 how-to).')
+    add(B, 'Spectator parking (Lots A/B)', 'point', [(250, 60)], 'spectator', 'Through Gate B (and A if buses don\'t fill it).')
 
     I = 'Inside the school (MEPA 2026 floor plan)'
-    rooms = [('Main Gym - PERFORM', (836, 1054), 'Performance floor. "FRONT" (judges/audience side) is the top side.'),
-             ('Auxiliary Gym - WARM UP A', (509, 636), 'Color guard: warm-up body/equipment. Winds/percussion: Warm Up A.'),
+    rooms = [('Main Gym - PERFORM', (836, 1054), '"FRONT" (judges, audience) is the top side. MEPA tabulation at the top of the seating; sound table by the gym entrance.'),
+             ('Auxiliary Gym - WARM UP', (509, 636), 'Color guard: warm-up body/equipment. Winds/percussion: Warm Up A.'),
              ('Band Room - TARP (guard) / WARM UP B (winds, percussion)', (1151, 1163), ''),
-             ('Commons - CONCESSIONS', (1500, 627), 'Also hospitality/restrooms in the marching plan.'),
-             ('Critique', (1364, 445), 'Rooms 215/216 area, off the Commons.'),
-             ('Equipment staging area', (1236, 854), 'Winds/percussion map: hallway right of the choir room.'),
-             ('Group check-in', (2282, 773), 'Inside the performer entrance, by room 311.')]
+             ('Commons - CONCESSIONS', (1500, 627), 'MEPA merchandise on the right-hand wall coming in (2025-26 how-to).'),
+             ('Critique', (1364, 445), 'Rooms 215/216, off the Commons.'),
+             ('Equipment staging area', (1236, 854), 'Winds/percussion: hallway right of the choir room.'),
+             ('Group check-in', (2282, 773), 'Inside the Performer Entrance, by room 311.'),
+             ('Hospitality - Viking Conference Room', (790, 830), 'Judges and MEPA staff only (2026 how-to).')]
     for n, p, d in rooms: add(I, n, 'point', fp([p]), 'room', d)
-    doors = [('PERFORMER ENTRANCE (bus drop off)', (2336, 809), 'Performers come in here from the bus drop-off.'),
-             ('PROP/EQUIPMENT ENTRANCE (truck unload)', (1751, 1073), 'Props and equipment in, from the Truck Unload lane.'),
-             ('PROP/EQUIPMENT/TARP EXIT (truck re-load)', (1109, 1418), 'Out by the band room to the Truck Re-Load lane.'),
-             ('SPECTATOR ENTRANCE', (364, 936), 'Left side of the building, from spectator parking.')]
+    doors = [('Performer Entrance (bus drop-off)', (2360, 810), 'From the Gate C bus drop-off.'),
+             ('Prop/Equipment Entrance (Truck Unload)', (1770, 1030), 'From the Truck Unload lane.'),
+             ('Prop/Equipment/Tarp Exit (Truck Re-Load)', (1110, 1360), 'To the Truck Re-Load lane.'),
+             ('Spectator Entrance', (390, 940), 'From spectator parking, Lots A/B.')]
     for n, p, d in doors: add(I, n, 'point', fp([p]), 'door', d)
+    FPJ = json.load(open(os.path.join(HERE, 'floorplan.json')))
+    for r in FPJ['rooms']: add('Room numbers', r['n'], 'point', fp([r['at']]), 'roomNo', '')
     return F
 
 STYLES = {  # KML colors are aabbggrr
@@ -154,8 +244,10 @@ STYLES = {  # KML colors are aabbggrr
     'spectator': ('ff3cb44b', 'http://maps.google.com/mapfiles/kml/paddle/grn-circle.png', 1.0),
     'room': ('ffb0279c', 'http://maps.google.com/mapfiles/kml/paddle/purple-square.png', 0.9),
     'door': ('ff00a5ff', 'http://maps.google.com/mapfiles/kml/paddle/orange-blank.png', 1.0),
+    'busPark': ('ff2f2fd3', None, 0), 'stall': ('ffe38a1e', 'http://maps.google.com/mapfiles/kml/paddle/blu-blank.png', 0.8),
+    'roomNo': ('ff555555', 'http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png', 0.4),
 }
-WIDTH = {'entranceLine': 8, 'truck': 5, 'egress': 5, 'semi': 3, 'bus': 5}
+WIDTH = {'entranceLine': 8, 'truck': 5, 'egress': 5, 'semi': 3, 'bus': 5, 'busPark': 4, 'stall': 2}
 
 def esc(s): return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
 
@@ -179,7 +271,9 @@ def placemarks_kml(F):
              'poly': f'<Polygon><outerBoundaryIs><LinearRing><coordinates>{coords(pts)}</coordinates></LinearRing></outerBoundaryIs></Polygon>'}[kind]
         folders.setdefault(folder, []).append(
             f'<Placemark><name>{esc(name)}</name><description>{esc(desc)}</description><styleUrl>#mepa_{style}</styleUrl>{g}</Placemark>')
-    return '\n'.join(f'<Folder><name>{esc(f)}</name><open>1</open>\n' + '\n'.join(p) + '\n</Folder>' for f, p in folders.items())
+    return '\n'.join(f'<Folder><name>{esc(f)}</name>' + ('<visibility>0</visibility>' if f == 'Room numbers' else '<open>1</open>') + '\n'
+                     + '\n'.join(p.replace('<Placemark>', '<Placemark><visibility>0</visibility>') if f == 'Room numbers' else p for p in ps) + '\n</Folder>'
+                     for f, ps in folders.items())
 
 def overlay_kml(name, href, box, visible, opacity, desc):
     xmin, xmax, ymin, ymax = box
@@ -187,6 +281,10 @@ def overlay_kml(name, href, box, visible, opacity, desc):
     return (f'<GroundOverlay><name>{esc(name)}</name><visibility>{visible}</visibility><description>{esc(desc)}</description>'
             f'<color>{opacity:02x}ffffff</color><drawOrder>{5 if "indoor" in href else 3}</drawOrder><Icon><href>{href}</href></Icon>'
             f'<LatLonBox><north>{n:.7f}</north><south>{s:.7f}</south><east>{e:.7f}</east><west>{w:.7f}</west></LatLonBox></GroundOverlay>')
+
+def legend(flow):
+    FP = json.load(open(os.path.join(HERE, 'floorplan.json')))
+    return 'Route colors: ' + '; '.join(f'{c}: {t}' for c, t in FP['route_legend'][flow]) + '.'
 
 def main():
     tmp = tempfile.mkdtemp()
@@ -200,18 +298,23 @@ def main():
 
     full = lambda im: np.full(im.shape[:2], 255, np.uint8)
     rasters = [  # key, name, page, H, alpha, px/ft, visible, opacity, file type, description
-        ('out1', '2026 outdoor traffic map (buses, trucks, spectators)', pages['out1'], H1, full(pages['out1']), 2, 1, 0xd0, 'jpg',
-         'Page 1 of "MEPA Miamisburg Outdoor Map 2026". Pages 4-5 (signs, staffed gates) are the same picture with signs; see the placemarks.'),
+        ('out1', '2026 outdoor traffic map (buses, trucks, spectators)', pages['out1'], H1, full(pages['out1']), 2, 0, 0xd0, 'jpg',
+         'Page 1 of "MEPA Miamisburg Outdoor Map 2026", for reference: the 2027 bus plan (MEPA folder) replaces its bus parking. Pages 4-5 (signs, staffed gates) are the same picture with signs; see the placemarks.'),
         ('out2', '2026 truck lanes detail (unload, re-load, egress)', pages['out2'], H2, full(pages['out2']), 4, 0, 0xe0, 'jpg',
          'Page 2 of "MEPA Miamisburg Outdoor Map 2026".'),
-        ('indoor_guard', '2026 indoor: color guard flow', pages['in1'], Hfp, floorplan_alpha(pages['in1']), 3, 0, 0xff, 'png',
-         'Page 1 of "MEPA Miamisburg Indoor Map 2026", fitted to the roof to about 10 ft.'),
-        ('indoor_winds', '2026 indoor: winds/percussion flow', pages['in2'], Hfp, floorplan_alpha(pages['in2']), 3, 1, 0xff, 'png',
-         'Page 2 of "MEPA Miamisburg Indoor Map 2026", fitted to the roof to about 10 ft.'),
+        ('indoor_guard_clean', '2026 indoor, cleaned: color guard flow', None, Hfp, 'guard', 4, 0, 0xff, 'png',
+         'Last year\'s color guard flow, redrawn: building outline, show areas, the 2026 routes, doors, room numbers. ' + legend('guard')),
+        ('indoor_winds_clean', '2026 indoor, cleaned: winds/percussion flow', None, Hfp, 'winds', 4, 1, 0xff, 'png',
+         'Last year\'s winds/percussion flow, redrawn. ' + legend('winds')),
+        ('indoor_guard', '2026 indoor, original slide: color guard flow', pages['in1'], Hfp, floorplan_alpha(pages['in1']), 3, 0, 0xff, 'png',
+         'Page 1 of "MEPA Miamisburg Indoor Map 2026", as drawn, fitted to the roof to about 10 ft.'),
+        ('indoor_winds', '2026 indoor, original slide: winds/percussion flow', pages['in2'], Hfp, floorplan_alpha(pages['in2']), 3, 0, 0xff, 'png',
+         'Page 2 of "MEPA Miamisburg Indoor Map 2026", as drawn, fitted to the roof to about 10 ft.'),
     ]
     files, overlays, boxes = {}, [], {}
     for key, name, img, H, a, ppf, vis, op, ext, desc in rasters:
-        rgba, box = warp_to_box(img, a, H, ppf)
+        if img is None: rgba, box = clean_floorplan(pages['in1' if a == 'guard' else 'in2'], a, H, ppf)
+        else: rgba, box = warp_to_box(img, a, H, ppf)
         if ext == 'jpg':  # trim the warp's slivers so no black edge shows
             h, w = img.shape[:2]; tl, tr, br, bl = to_ft(H, [(0, 0), (w, 0), (w, h), (0, h)]); xmin, xmax, ymin, ymax = box
             x0 = int(np.ceil((max(tl[0], bl[0]) - xmin) * ppf)) + 1; x1 = int((min(tr[0], br[0]) - xmin) * ppf) - 1
@@ -246,35 +349,66 @@ def main():
     open(os.path.join(KML_DIR, 'MEPA_2026_layer.kml'), 'w', encoding='utf-8').write(layer)
     print('wrote', os.path.relpath(kmz), f'({os.path.getsize(kmz) // 1024} KB) and school/kml/MEPA_2026_layer.kml')
 
-    # preview: aerial + overlays + marching gates/paths + MEPA layer, 1.5 px/ft
+    # preview: plain aerial + clean floor plan + the MEPA layer, 1.5 px/ft
+    from PIL import Image, ImageDraw
     k = 1.5; X0, X1, Y0, Y1 = -60, 1660, -420, 410
     img = cv2.resize(o3, None, fx=k / 3, fy=k / 3, interpolation=cv2.INTER_AREA)
-    P = lambda x, y: (int(round((x + 100) * k)), int(round((420 - y) * k)))
+    img = (img * 0.8 + 255 * 0.2).astype(np.uint8)
+    P = lambda x, y: (round((x + 100) * k), round((420 - y) * k))
     def paste(key, op):
         rgba, (xmin, xmax, ymin, ymax) = boxes[key]
         w, h = int(round((xmax - xmin) * k)), int(round((ymax - ymin) * k))
         r = cv2.resize(rgba, (w, h), interpolation=cv2.INTER_AREA); x, y = P(xmin, ymax)
-        if y < 0: r, h, y = r[-y:], h + y, 0          # the 2026 aerial reaches past the top of the campus aerial
-        if x < 0: r, w, x = r[:, -x:], w + x, 0
-        h, w = min(h, img.shape[0] - y), min(w, img.shape[1] - x); r = r[:h, :w]
         a = r[..., 3:].astype(float) / 255 * op; reg = img[y:y + h, x:x + w]
         img[y:y + h, x:x + w] = (reg * (1 - a) + r[..., :3] * a).astype(np.uint8)
-    paste('out1', 0.55); paste('indoor_winds', 0.85)
-    site = json.load(open(os.path.join(SCHOOL, 'site_base.json')))['layers']
-    for n, g in site['gates'].items():
-        cv2.line(img, P(*g[0]), P(*g[1]), (0, 255, 255), 4); cv2.putText(img, n, P(g[0][0] + 6, g[0][1] + 8), 0, 0.6, (0, 255, 255), 2)
-    bgr = lambda c: (int(c[2:4], 16), int(c[4:6], 16), int(c[6:8], 16))
+    paste('indoor_winds_clean', 1.0)
+    im = Image.fromarray(img[..., ::-1]).convert('RGBA'); d = ImageDraw.Draw(im)
+    rgb = lambda c: (int(c[6:8], 16), int(c[4:6], 16), int(c[2:4], 16), 255)
+    def dashed(pts, col, w, on=18, off=12):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            L = math.hypot(x1 - x0, y1 - y0); t = 0
+            while t < L:
+                t1 = min(t + on, L); d.line([(x0 + (x1 - x0) * t / L, y0 + (y1 - y0) * t / L), (x0 + (x1 - x0) * t1 / L, y0 + (y1 - y0) * t1 / L)], fill=col, width=w); t = t1 + off
+    def arrow(pts, col, w):
+        (x0, y0), (x1, y1) = pts[-2], pts[-1]; L = math.hypot(x1 - x0, y1 - y0) or 1; ux, uy = (x1 - x0) / L, (y1 - y0) / L; s_ = 3.2 * w
+        d.polygon([(x1 + ux * s_ * 0.6, y1 + uy * s_ * 0.6), (x1 - ux * s_ - uy * s_ * 0.6, y1 - uy * s_ + ux * s_ * 0.6), (x1 - ux * s_ + uy * s_ * 0.6, y1 - uy * s_ - ux * s_ * 0.6)], fill=col)
     for folder, name, kind, pts, style, desc in F:
-        col = bgr(STYLES[style][0])
-        if kind == 'point':
-            p = P(*pts[0]); big = style == 'entrance'
-            cv2.circle(img, p, 14 if big else 7, (255, 255, 255), -1); cv2.circle(img, p, 14 if big else 7, col, -1 if not big else 5)
-            if style in ('entrance', 'door', 'bus'):
-                label = name.split(' (')[0].split(' - ')[0] if style != 'entrance' else 'EQUIPMENT ENTRANCE (Gebhart gate)'
-                q = (p[0] - (330 if style == 'entrance' else 0) + 10, p[1] + (40 if style == 'entrance' else -10))
-                cv2.putText(img, label, q, 0, 0.75 if big else 0.5, (255, 255, 255), 5); cv2.putText(img, label, q, 0, 0.75 if big else 0.5, col, 2)
-        else:
-            cv2.polylines(img, [np.array([P(*q) for q in pts])], kind == 'poly', col, 4 if style != 'entranceLine' else 8)
+        if style in ('roomNo', 'room', 'door', 'post') or kind == 'point': continue
+        q = [P(*v) for v in pts]; col = rgb(STYLES[style][0])
+        if kind == 'poly': d.polygon(q, outline=col, width=3)
+        elif style == 'busPark': dashed(q, col, 6); arrow(q, col, 6)
+        elif style == 'entranceLine': d.line(q, fill=col, width=10)
+        else: d.line(q, fill=col, width=6 if style in ('bus', 'truck') else 5, joint='curve'); arrow(q, col, 6) if style in ('bus', 'truck') else None
+    fb, fm, fs = font(30, True), font(22, True), font(19)
+    def label(xy, text, col, f=fm, anchor='mm'):
+        d.text(xy, text, font=f, fill=col, anchor=anchor, stroke_width=5, stroke_fill=(255, 255, 255, 235))
+    for g, (x, y) in GATE.items():
+        if g == 'E': continue
+        p = P(x, y); d.ellipse([p[0] - 22, p[1] - 22, p[0] + 22, p[1] + 22], fill=(255, 214, 0, 255), outline=(40, 40, 40, 255), width=3)
+        d.text(p, g, font=fb, fill=(20, 20, 20, 255), anchor='mm')
+    label(P(1505, -275), 'Gate D: EQUIPMENT IN, buses out', (220, 110, 0, 255), fb, anchor='rm')
+    label(P(1172, 330), 'Gate C: every bus in', (200, 30, 30, 255))
+    label(P(70, 320), 'Gate A: buses that stay', (200, 30, 30, 255), anchor='lm')
+    label(P(412, 330), 'Gate B: spectators', (40, 140, 60, 255), anchor='lm')
+    label(P(215, 260), 'Bus parking: Lot A', (200, 30, 30, 255), fb, anchor='mm')
+    label(P(1390, 190), 'Lot C: 12 stalls', (30, 110, 200, 255), fm)
+    label(P(1262, 75), 'bus drop-off', (200, 30, 30, 255), fs)
+    label(P(1000, -205), 'Truck Unload', (30, 110, 200, 255), fs); label(P(700, -238), 'Re-Load / egress', (30, 110, 200, 255), fs)
+    label(P(800, 375), 'Belvo Rd.  <  buses that stay go around  <', (200, 30, 30, 255), fs)
+    label(P(1535, 120), 'S. Gebhart Church Rd.', (200, 30, 30, 255), fs, anchor='rm')
+    # legend, bottom left
+    lx, ly = P(-50, -285); d.rectangle([lx, ly, lx + 1060, ly + 200], fill=(255, 255, 255, 230), outline=(80, 80, 80, 255), width=2)
+    rows = [('bus', 'Every bus: in Gate C, drop off at the Performer Entrance, out Gate D'),
+            ('busPark', 'Buses that stay: up Gebhart, left on Belvo, in Gate A, park in Lot A'),
+            ('truck', 'Equipment (1 box truck or pickup + trailer per group): in Gate D, Truck Unload, Re-Load'),
+            ('egress', 'Egress lane: keep clear'), ('stall', 'Lot C stalls: each 1 bus, OR 1 pickup + trailer, OR 2 box trucks')]
+    for i, (st_, t) in enumerate(rows):
+        y = ly + 25 + i * 37; col = rgb(STYLES[st_][0])
+        if st_ == 'busPark': dashed([(lx + 15, y), (lx + 85, y)], col, 6)
+        elif st_ == 'stall': d.rectangle([lx + 25, y - 10, lx + 75, y + 10], outline=col, width=3)
+        else: d.line([(lx + 15, y), (lx + 85, y)], fill=col, width=6)
+        d.text((lx + 100, y), t, font=fs, fill=(25, 25, 25, 255), anchor='lm')
+    img = np.array(im.convert('RGB'))[..., ::-1]
     a, b = P(X0, Y1), P(X1, Y0)
     cv2.imwrite(os.path.join(HERE, 'preview.jpg'), img[a[1]:b[1], a[0]:b[0]], [cv2.IMWRITE_JPEG_QUALITY, 88])
     print('wrote school/reference/mepa_2026/preview.jpg')
