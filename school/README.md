@@ -9,7 +9,8 @@ Everything here is the same whichever show we're hosting. Change it once and eve
 | `public/` | Served by every event's sites under the event's own `public/`: the aerial (`map/ortho.jpg`), the sponsor logo, the default icon |
 | `kml/` | Campus KML drawings (lots, lanes, gates, walk paths) and their converted `.json` (`engine/pkg/kml2json.py`) |
 | `base/` | The aerial source and its `ortho.json`, the Oct 24 site layout |
-| `reference/` | Slides and documents from the school or the boosters |
+| `reference/` | Slides and documents from the school or the boosters. `reference/mepa_2026/`: last year's MEPA indoor/outdoor maps, `build_overlay.py` (puts them on the marching KML), `preview.jpg` |
+| `kml/MEPA_2026_on_Marching_Plan.kmz` | The marching plan with last year's MEPA maps on it (open in Google Earth). `MEPA_2026_layer.kml` and `kml_mepa.json` are the MEPA routes, gates, doors and rooms alone |
 
 Event-specific places (where a show parks its buses, where a crew stands) belong in the event's `app/places.ts`, which can
 build on what's here.
