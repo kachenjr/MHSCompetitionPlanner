@@ -32,6 +32,7 @@ events/*/printouts/private/
 
 # working screenshots and scratch notes
 Claude outputs/
+scratch/
 notes/
 /*.tgz
 /node_modules
