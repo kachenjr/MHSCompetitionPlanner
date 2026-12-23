@@ -12,3 +12,6 @@ What the engine's pipeline (`engine/pkg/data.sh`) expects from this event:
 | `../out/<sim>.html` | Simulation pages (`event.json` `pipeline.sim`) | AA: `build_aa_sim.py` |
 
 Until there is a plan, the sites build from the placeholder data in `../app/` (no schools, no jobs).
+
+Until there is a plan, `build_mepa_volunteers.py` writes `../app/volunteers.json` (the volunteer jobs) directly. Run it after
+changing a job, then re-stamp.

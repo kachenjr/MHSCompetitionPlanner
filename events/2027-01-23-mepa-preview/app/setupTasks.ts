@@ -31,6 +31,8 @@ const TABLES = 'The 20 tables the athletic department sets out for MEPA (2026: J
 const TABLES_BACK = 'Back where the athletic department staged them (to confirm)';
 const SIGNS = 'MEPA signs and A-frames: to confirm where they’re kept (2026: new laminated signs, A-frames and cones from the school).';
 const SIGNS_BACK = 'Back with the MEPA signs (to confirm where)';
+/** every sign's spot is a proposal (Dec 22) from Meg's sign list, the 2026 Running Record and the 2025 after-action review */
+const SPOT = 'Proposed spot: to confirm with Meg.';
 
 export const TASKS: SetupTask[] = [
   // ---------------- tables and chairs (Meg's counts)
@@ -44,17 +46,24 @@ export const TASKS: SetupTask[] = [
     note: 'Pepsi products only (MHS is a Pepsi school). Cords: in 2026 the concession stand’s cord had to run to the nurse’s office because other outlets trip the breakers; check the Commons outlets.', back: TABLES_BACK },
   { id: 'T7', kind: 'table', title: 'Vendor tables (GuardMom Life)', qty: '2 tables', from: TABLES, where: 'To confirm (the Show used the hallway from Student Services to the Commons)', by: FRI, at: [1000, 60], back: TABLES_BACK },
   // ---------------- signs (Meg's list, plus the 2026 performer and equipment signs)
-  { id: 'S1', kind: 'sign', title: 'SPECTATOR PARKING', qty: '1 A-frame', from: SIGNS, where: 'Gate B on Belvo Rd', by: FRI, at: P.gateB, back: SIGNS_BACK },
-  { id: 'S2', kind: 'sign', title: 'BUS ENTRANCE', qty: '1 A-frame', from: SIGNS, where: 'Gate C on Belvo Rd', by: FRI, at: P.gateC, back: SIGNS_BACK },
-  { id: 'S3', kind: 'sign', title: 'EQUIPMENT ENTRANCE / EQUIPMENT ONLY, NO BUSES', qty: '1 A-frame, both sides', from: SIGNS, where: 'Gate D on S. Gebhart Church Rd', by: FRI, at: P.gateD, back: SIGNS_BACK },
-  { id: 'S4', kind: 'sign', title: 'BUS / TRAILER PARKING', qty: '1 A-frame', from: SIGNS, where: 'Gate A on Belvo Rd (buses that stay) and Lot C (trailers): to confirm', by: FRI, at: P.gateA, back: SIGNS_BACK },
-  { id: 'S5', kind: 'sign', title: 'EQUIP. DROP OFF', qty: '1 A-frame and a cone', from: SIGNS, where: 'The truck area post, at the equipment drop-off', by: FRI, at: P.truckPost, back: SIGNS_BACK },
-  { id: 'S6', kind: 'sign', title: 'WARM UP A / WARM UP B', qty: '2 signs', from: SIGNS, where: 'Aux Gym (A) and the Band Room (B)', by: FRI, at: P.aux, back: SIGNS_BACK },
-  { id: 'S7', kind: 'sign', title: 'JUDGES HOSPITALITY', qty: '1 sign', from: SIGNS, where: 'Outside the Viking Conference Room', by: FRI, at: P.vcr, back: SIGNS_BACK },
-  { id: 'S8', kind: 'sign', title: 'CONCESSIONS', qty: '1-2 signs', from: SIGNS, where: 'Pointing to the Commons from the Spectator Entrance', by: FRI, at: P.commons, back: SIGNS_BACK },
-  { id: 'S9', kind: 'sign', title: 'PERFORMERS ONLY / PERFORMERS ENTRANCE ONLY', qty: 'The 2026 signs with arrows', from: SIGNS, where: 'The Performer Entrance and the performer hallways', by: FRI, at: P.performer, back: SIGNS_BACK },
-  { id: 'S10', kind: 'sign', title: 'PROPS & EQUIPMENT ONLY', qty: 'The 2026 signs', from: SIGNS, where: 'The equipment entrance and exit doors', by: FRI, at: P.equipIn, back: SIGNS_BACK },
-  { id: 'S11', kind: 'sign', title: 'Accepted badges and wristbands', qty: 'MEPA’s printed sign, one per entrance', from: 'MEPA sends it before the show; add this show’s wristband colors', where: 'Every entrance to the performance area', by: SAT, at: P.gym, back: 'Recycle' },
+  { id: 'S1', kind: 'sign', title: 'SPECTATOR PARKING', qty: '1 A-frame', from: SIGNS, where: 'Gate B on Belvo Rd', by: FRI, at: P.gateB, note: SPOT, back: SIGNS_BACK },
+  { id: 'S2', kind: 'sign', title: 'BUS ENTRANCE', qty: '1 A-frame', from: SIGNS, where: 'Gate C on Belvo Rd', by: FRI, at: P.gateC, note: SPOT, back: SIGNS_BACK },
+  { id: 'S3', kind: 'sign', title: 'EQUIPMENT ENTRANCE / EQUIPMENT ONLY, NO BUSES', qty: '1 A-frame, both sides', from: SIGNS, where: 'Gate D on S. Gebhart Church Rd', by: FRI, at: P.gateD, note: SPOT, back: SIGNS_BACK },
+  { id: 'S4', kind: 'sign', title: 'BUS / TRAILER PARKING', qty: '1 A-frame', from: SIGNS, where: 'Gate A on Belvo Rd (buses that stay) and Lot C (trailers): to confirm', by: FRI, at: P.gateA, note: SPOT, back: SIGNS_BACK },
+  { id: 'S5', kind: 'sign', title: 'EQUIP. DROP OFF', qty: '1 A-frame and a cone', from: SIGNS, where: 'The truck area post, at the equipment drop-off', by: FRI, at: P.truckPost, note: SPOT, back: SIGNS_BACK },
+  { id: 'S6', kind: 'sign', title: 'WARM UP A / WARM UP B', qty: '2 signs', from: SIGNS, where: 'Aux Gym (A) and the Band Room (B)', by: FRI, at: P.aux, note: SPOT, back: SIGNS_BACK },
+  { id: 'S7', kind: 'sign', title: 'JUDGES HOSPITALITY', qty: '1 sign', from: SIGNS, where: 'Outside the Viking Conference Room', by: FRI, at: P.vcr, note: SPOT, back: SIGNS_BACK },
+  { id: 'S8', kind: 'sign', title: 'CONCESSIONS', qty: '1-2 signs', from: SIGNS, where: 'Pointing to the Commons from the Spectator Entrance', by: FRI, at: P.commons, note: SPOT, back: SIGNS_BACK },
+  { id: 'S9', kind: 'sign', title: 'PERFORMERS ONLY / PERFORMERS ENTRANCE ONLY', qty: 'The 2026 signs with arrows', from: SIGNS, where: 'The Performer Entrance and the performer hallways', by: FRI, at: P.performer, note: SPOT, back: SIGNS_BACK },
+  { id: 'S10', kind: 'sign', title: 'PROPS & EQUIPMENT ONLY', qty: 'The 2026 signs', from: SIGNS, where: 'The equipment entrance and exit doors', by: FRI, at: P.equipIn, note: SPOT, back: SIGNS_BACK },
+  { id: 'S11', kind: 'sign', title: 'Accepted badges and wristbands', qty: 'MEPA’s printed sign, one per entrance', from: 'MEPA sends it before the show; add this show’s wristband colors', where: 'Every entrance to the performance area', by: SAT, at: P.gym, note: SPOT, back: 'Recycle' },
+  // proposed (Dec 22): the gate signs the 2025 review asked for, the hallway redirect, restrooms, the Band Hall
+  { id: 'S12', kind: 'sign', title: 'BUSES ONLY / SPECTATORS ← GATE B', qty: '1 A-frame, both sides', from: SIGNS, where: 'Gate C on Belvo Rd. In 2025 many spectators tried to pull into the bus and truck gates.', by: FRI, at: [1150, 382], note: SPOT, back: SIGNS_BACK },
+  { id: 'S13', kind: 'sign', title: 'TRUCKS ONLY / SPECTATORS: GATE B', qty: '1 A-frame, both sides', from: SIGNS, where: 'Gate D on S. Gebhart Church Rd, next to S3', by: FRI, at: [1503, -250], note: SPOT, back: SIGNS_BACK },
+  { id: 'S14', kind: 'sign', title: 'SPECTATORS: GATE B · BUSES: GATE C · EQUIPMENT: GATE D', qty: '1 A-frame', from: SIGNS, where: 'The corner of Belvo Rd and S. Gebhart Church Rd (the 2025 review asked for direction signs on the corner). Gates B and C are left along Belvo Rd; Gate D is up S. Gebhart Church Rd.', by: FRI, at: [1500, 372], note: SPOT, back: SIGNS_BACK },
+  { id: 'S15', kind: 'sign', title: 'SPECTATORS THIS WAY →', qty: '2 signs, on band stands', from: SIGNS, where: 'At the curtained hallway (O3), turning spectators toward the Commons and the gym', by: FRI, at: [870, 30], note: SPOT, back: SIGNS_BACK },
+  { id: 'S16', kind: 'sign', title: 'RESTROOMS →', qty: '2 signs', from: SIGNS, where: 'Inside the Spectator Entrance and in the Commons, pointing to the Student Services and Commons restrooms', by: FRI, at: [600, 0], note: SPOT, back: SIGNS_BACK },
+  { id: 'S17', kind: 'sign', title: 'PERFORMERS ONLY (performance entrance and exit)', qty: '1-2 signs', from: SIGNS, where: 'The Band Hall doors into the Main Gym', by: FRI, at: [760, -70], note: SPOT, back: SIGNS_BACK },
   // ---------------- cones and barricades
   { id: 'C1', kind: 'cone', title: 'Gate D: barricades', qty: 'Barricades', from: 'To confirm', where: 'Gate D on S. Gebhart Church Rd: trucks in, buses out. Staffed all morning.', by: FRI, at: P.gateD, back: 'To confirm' },
   { id: 'C2', kind: 'cone', title: 'Gate C: barricade', qty: '1 barricade', from: 'To confirm', where: 'Gate C on Belvo Rd (buses in)', by: FRI, at: P.gateC, back: 'To confirm' },

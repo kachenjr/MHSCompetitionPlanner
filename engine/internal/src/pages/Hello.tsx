@@ -23,6 +23,12 @@ export const TYPES: { id: string; title: string; note: string; has: (r: Role) =>
   { id: 'press', title: 'Press box', note: 'Announcer, scores, judges', has: byGroup('press') },
   { id: 'money', title: 'Money', note: 'Accountants', has: byGroup('money') },
 ];
+// Day-of jobs none of the types above cover (an event with its own groups, e.g. an indoor show) get a type per group, from volunteers.json.
+const FIXED = TYPES.slice();
+for (const g of VOL.groups) {
+  const left = VOL.roles.filter(r => r.group === g.id && r.dayof && !HIDE.has(r.id) && !FIXED.some(t => t.has(r)));
+  if (left.length) TYPES.push({ id: `g-${g.id}`, title: g.title, note: left.map(r => r.title).join(', '), has: r => left.includes(r) });
+}
 const jobsOf = (typeId: string) => { const t = TYPES.find(x => x.id === typeId); return t ? VOL.roles.filter(r => !HIDE.has(r.id) && t.has(r)) : []; };
 const typeOf = (job: string) => TYPES.find(t => jobsOf(t.id).some(r => r.id === job))?.id ?? '';
 const SCREEN = { staff: 'Open the parking app', guide: 'Open the band guide screen', crew: 'Open my job page' } as const;

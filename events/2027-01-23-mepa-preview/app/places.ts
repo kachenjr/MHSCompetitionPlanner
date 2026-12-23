@@ -11,7 +11,9 @@ export const directions = (_b: Band, _gates: Record<string, Pt[]>) => ({ truck: 
 export const VOL_PARKING = VOL_PARKING_SPOTS.greenhouse;
 export const EXHIBITIONS: Exhibition[] = [];
 /** a notice at the top of a job's page, by job id */
-export const NOTICE: Record<string, string> = {};
+export const NOTICE: Record<string, string> = {
+  'bus-trailer-parking': 'Draft: this follows the site map (buses in at Gate C, out by Gate D, buses that stay in Lot A). Meg’s notes have buses and trailers in Lot C and the baseball fields instead: to settle with Meg.',
+};
 /** who volunteers ask for when they aren't sure what to do */
 export const ASK_FOR = 'Jarrett';
 /** parking posts for the jobs that have one: job id -> POSTS id */

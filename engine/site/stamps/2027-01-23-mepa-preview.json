@@ -1,5 +1,5 @@
 {
  "event": "2027-01-23-mepa-preview",
- "hash": "d4ae5c73ebc40ea3",
+ "hash": "11d027b2799f2bff",
  "note": "content hash of what this event's build reads; see scripts/stamp.mjs"
 }

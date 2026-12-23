@@ -47,7 +47,7 @@ function Landing({ crew }: { crew?: Role }) {
       ? <PageHead back={{ href: '#/crew', label: 'All jobs' }} eyebrow={EVENT.date} title={`${crew.title}: the posts`}>
           <p>Check in at volunteer check-in first; the parking lead gives you your post when your shift starts. Tap a post to see where it is, what happens there and when.</p></PageHead>
       : <PageHead eyebrow={EVENT.date} title="Choose your job"><p>Your page shows where to be, what’s happening right now and next, and who to call. Bookmark it.</p>
-          <p>Know someone who could help? <a href={VOL.sug} target="_blank" rel="noopener">Click here to sign up</a>.</p></PageHead>}
+          {VOL.sug && <p>Know someone who could help? <a href={VOL.sug} target="_blank" rel="noopener">Click here to sign up</a>.</p>}</PageHead>}
     {VOL.groups.filter(g => !crew || g.id === crew.group).map(g => { const rs = VOL.roles.filter(r => r.group === g.id && r.dayof); if (!rs.length) return null;
       return (<div key={g.id}><h2 className="dayhead">{g.title}</h2><ul className="schools">{rs.map(r =>
         <li key={r.id}><a href={`#/crew/${r.id}`}><b>{r.title}</b><span>{r.shifts.length ? (r.id === 'band-guide' ? 'One band each' : r.shifts.map(([a, b]) => `${fmtT(a)}–${fmtT(b)}`).join(' · ')) : ''}</span></a></li>)}</ul></div>); })}
